@@ -838,6 +838,7 @@ function playerInput(){
   var st=0,th=0,br=0;
   if(keys.ArrowLeft||keys.a||keys.A||touch.l)st-=1;if(keys.ArrowRight||keys.d||keys.D||touch.r)st+=1;
   if(keys.ArrowUp||keys.w||keys.W||touch.g)th=1;if(keys.ArrowDown||keys.s||keys.S||keys[" "]||touch.b)br=1;
+  var sx=Math.abs(stick.x)>.12?stick.x:0;st=clamp(st+sx,-1,1);if(stick.y<-.5)th=1;if(stick.y>.5)br=1;
   return {st:st,th:th,br:br};
 }
 function update(dt){
@@ -945,8 +946,8 @@ function hud(){
   txt("LAP "+clamp(k.lap+1,1,LAPS)+"/"+LAPS,16,92,22);
   var t=S.state==="count"?0:S.t;txt((t/60|0)+":"+("0"+(t%60).toFixed(1)).slice(-4),16,118,18,"#cfd8dc");
   // 속도계
-  ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(16,H-26,150,12);ctx.fillStyle=k.boost>0?"#ffb300":"#4fc3f7";ctx.fillRect(17,H-25,148*clamp(k.v/(MAXV*1.55),0,1),10);
-  txt(Math.max(0,Math.round(k.v*.6))+" km/h",172,H-15,14);
+  ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(W/2-75,12,150,12);ctx.fillStyle=k.boost>0?"#ffb300":"#4fc3f7";ctx.fillRect(W/2-74,13,148*clamp(k.v/(MAXV*1.55),0,1),10);
+  ctx.textAlign="center";txt(Math.max(0,Math.round(k.v*.6))+" km/h",W/2-28,42,14);ctx.textAlign="left";
   // 미니맵
   var mw=112,mx=W-mw-12,my=12;ctx.globalAlpha=.85;ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(mx-4,my-4,mw+8,mw+8);ctx.globalAlpha=.95;ctx.drawImage(M.canvas,mx,my,mw,mw);ctx.globalAlpha=1;
   S.karts.forEach(function(q){ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(mx+q.x/TS*mw,my+q.y/TS*mw,q.pl?4:3,0,6.2832);ctx.fill();if(q.pl){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke()}});
@@ -969,6 +970,18 @@ function loop(ts){
   var diff=nang(S.pl.a-S.camA);S.camA+=diff*Math.min(1,dt*9);
   render();
 }
+var stick={x:0,y:0};
+function makeStick(){
+  var base=el("div","kt-stick"),knob=el("div","kt-knob"),pid=null,R=48;base.appendChild(knob);
+  function move(e){var r=base.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
+    knob.style.transform="translate("+dx+"px,"+dy+"px)";stick.x=dx/R;stick.y=dy/R}
+  function end(e){if(pid!==null&&e.pointerId!==pid)return;pid=null;stick.x=0;stick.y=0;knob.style.transform=""}
+  base.addEventListener("pointerdown",function(e){e.preventDefault();pid=e.pointerId;try{base.setPointerCapture(pid)}catch(x){}move(e)});
+  base.addEventListener("pointermove",function(e){if(e.pointerId===pid){e.preventDefault();move(e)}});
+  base.addEventListener("pointerup",end);base.addEventListener("pointercancel",end);base.addEventListener("lostpointercapture",end);
+  base.addEventListener("contextmenu",function(e){e.preventDefault()});
+  return base;
+}
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function ensure(){
   if(root)return;
@@ -976,7 +989,7 @@ function ensure(){
   ".kt{position:fixed;inset:0;z-index:80;background:#05030d;display:none;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}.kt.on{display:flex}"+
   ".kt canvas{width:min(100vw,calc(100vh*16/9));height:auto;aspect-ratio:16/9;background:#000;image-rendering:auto;display:block}"+
   ".kt-x{position:absolute;top:10px;left:10px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:1px solid #fff4;border-radius:999px;padding:6px 14px;font-weight:800}"+
-  ".kt-pad{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:0 18px 20px;pointer-events:none}.kt-pad div{display:flex;gap:12px;pointer-events:auto}"+
+  ".kt-pad{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:0 18px 20px;pointer-events:none}.kt-pad>div{display:flex;gap:12px;pointer-events:auto;align-items:flex-end}.kt-stick{position:relative;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);touch-action:none;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}.kt-stick:before{content:'';position:absolute;left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px;background:rgba(255,255,255,.12)}.kt-stick:after{content:'';position:absolute;top:50%;left:10px;right:10px;height:2px;margin-top:-1px;background:rgba(255,255,255,.12)}.kt-knob{position:absolute;left:40px;top:40px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4b5fd,#7c3aed);border:2px solid rgba(255,255,255,.6);box-shadow:0 4px 12px rgba(0,0,0,.5);pointer-events:none;z-index:1}"+
   ".kt-pad button{width:76px;height:76px;border-radius:50%;border:2px solid #fff6;background:rgba(255,255,255,.18);color:#fff;font-size:28px;font-weight:900;touch-action:none}.kt-pad button.on{background:rgba(139,92,246,.7)}"+
   "@media(pointer:fine){.kt-pad{display:none}}"+
   ".kt-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,3,13,.78);z-index:4;padding:12px;overflow:auto}.kt-panel.on{display:flex}"+
@@ -992,7 +1005,7 @@ function ensure(){
   var L=el("div"),Rr=el("div");
   function btn(label,key){var b=el("button","",label);function on(e){e.preventDefault();touch[key]=1;b.classList.add("on")}function off(e){e.preventDefault();touch[key]=0;b.classList.remove("on")}
     b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);b.addEventListener("contextmenu",function(e){e.preventDefault()});return b}
-  L.appendChild(btn("◀","l"));L.appendChild(btn("▶","r"));Rr.appendChild(btn("⏹","b"));Rr.appendChild(btn("GO","g"));
+  L.appendChild(makeStick());Rr.appendChild(btn("⏹","b"));Rr.appendChild(btn("GO","g"));
   pad.appendChild(L);pad.appendChild(Rr);
   var panel=el("div","kt-panel on");panel.id="ktPanel";
   root.appendChild(cv);root.appendChild(x);root.appendChild(pad);root.appendChild(panel);document.body.appendChild(root);
@@ -1008,7 +1021,7 @@ function menu(){
   var p=panel('<h2>🏎️ 카트 레이스</h2><div style="color:#a49ec8">6대가 3바퀴를 달려요. <b style="color:#ffd54f">3등 안에 들면 맵 클리어 → 🪙 '+REWARD+' 로컬 코인!</b> (클리어할 때마다 받아요)</div>'+
     (logged?"":'<div style="color:#ffb74d">⚠ 로그인하지 않았어요. 로그인해야 코인을 받아요.</div>')+
     '<div class="kt-maps">'+MAPS.map(function(m,i){return '<button class="kt-map" data-i="'+i+'"><img src="'+preview(i)+'" alt=""><b>'+m.emoji+' '+m.name+'</b><small>'+m.desc+'</small></button>'}).join("")+'</div>'+
-    '<small style="color:#a49ec8">조작: ← → 핸들 · ↑ 가속 · ↓/스페이스 브레이크 (터치는 화면 버튼) · 주황 화살표 판은 부스트!</small>');
+    '<small style="color:#a49ec8">조작: ← → 핸들 · ↑ 가속 · ↓/스페이스 브레이크 (터치는 왼쪽 조이스틱 + 오른쪽 GO · 브레이크 버튼) · 주황 화살표 판은 부스트!</small>');
   p.querySelectorAll(".kt-map").forEach(function(b){b.onclick=function(){start(+b.dataset.i)}});
 }
 function start(i){hidePanel();newRace(i);cur.map=i}
@@ -1024,7 +1037,7 @@ function open(){
   ensure();api=window.KS_API||null;cur=cur||{};root.classList.add("on");last=performance.now();
   if(!raf)raf=requestAnimationFrame(loop);menu();
 }
-function close(){if(!root)return;root.classList.remove("on");cancelAnimationFrame(raf);raf=0;S=null;keys={};touch={l:0,r:0,g:0,b:0}}
+function close(){if(!root)return;root.classList.remove("on");cancelAnimationFrame(raf);raf=0;S=null;keys={};touch={l:0,r:0,g:0,b:0};stick.x=0;stick.y=0}
 window.KartGame={open:open,_start:function(i,auto){ensure();api=window.KS_API||null;cur=cur||{};cur._auto=!!auto;root.classList.add("on");last=performance.now();if(!raf)raf=requestAnimationFrame(loop);start(i)},_preview:preview,_state:function(){return S},MAPS:MAPS};
 })();
 </script>
