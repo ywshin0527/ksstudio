@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <defs>
+    <linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#ffb800"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#7c3aed" stop-opacity=".45"/><stop offset="1" stop-color="#0b0816" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="1200" fill="#0b0816"/>
+  <rect width="1200" height="1200" fill="url(#glow)"/>
+  <g transform="translate(-40 20)">
+  <!-- K -->
+  <g fill="#fff">
+    <polygon points="250,260 350,260 350,590 250,590"/>
+    <polygon points="350,470 350,385 520,260 645,260"/>
+    <polygon points="425,425 650,590 525,590 350,470"/>
+  </g>
+  <!-- S -->
+  <path d="M938 298 H772 L707 345 V392 L767 428 H866 L931 470 V510 L866 556 H700" fill="none" stroke="url(#v)" stroke-width="68" stroke-linejoin="miter" stroke-linecap="butt"/>
+  <!-- 반짝이 -->
+  <path d="M1040 150 Q1050 222 1115 240 Q1050 258 1040 330 Q1030 258 965 240 Q1030 222 1040 150Z" fill="url(#gold)"/>
+</g>
+  <!-- 글자 -->
+  <text x="600" y="900" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="120" fill="#fff" letter-spacing="22">KS STUDIO</text>
+  <rect x="330" y="960" width="540" height="8" rx="4" fill="url(#v)"/>
+  <text x="600" y="1040" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="40" fill="#a49ec8" letter-spacing="16">GAME PLAZA</text>
+</svg>
