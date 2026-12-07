@@ -82,12 +82,20 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .box{border:1px solid var(--border)}
 .uc-act button{border-radius:999px}
 @media(max-width:800px){.main{padding:16px}}
+.post{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.post.notice{border-color:var(--gold)}.post h4{margin:0;cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.post .meta{color:var(--muted);font-size:12px;margin-top:2px}.post .body{white-space:pre-wrap;margin:10px 0}
+.cmt{border-top:1px solid var(--border);padding:6px 0;font-size:14px}.cmt small{color:var(--muted)}
+.cform{display:flex;gap:6px;margin-top:8px}.cform input{flex:1;font:inherit;padding:7px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);min-width:0}
+.drop{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#4c1d95,#9d174d);border-radius:14px;padding:12px 16px;margin-bottom:8px;flex-wrap:wrap}
+.drop b{font-size:17px}.drop .sp{flex:1}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header class="top">
     <a class="logo" href="#home"><svg class="lmark" xmlns="http://www.w3.org/2000/svg" viewBox="192 -60 900 900"><defs><linearGradient id="hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#ffb800"/></linearGradient><radialGradient id="hr" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#7c3aed" stop-opacity=".5"/><stop offset="1" stop-color="#0b0816" stop-opacity="0"/></radialGradient></defs><rect x="192" y="-60" width="900" height="900" rx="200" fill="#0b0816"/><rect x="192" y="-60" width="900" height="900" rx="200" fill="url(#hr)"/><g transform="translate(-40 20)"><g fill="#fff"><polygon points="250,260 350,260 350,590 250,590"/><polygon points="350,470 350,385 520,260 645,260"/><polygon points="425,425 650,590 525,590 350,470"/></g><path d="M938 298 H772 L707 345 V392 L767 428 H866 L931 470 V510 L866 556 H700" fill="none" stroke="url(#hv)" stroke-width="68" stroke-linejoin="miter"/><path d="M1040 150 Q1050 222 1115 240 Q1050 258 1040 330 Q1030 258 965 240 Q1030 222 1040 150Z" fill="url(#hg)"/></g></svg><span>KS <i>STUDIO</i></span></a>
-  <nav class="top-links"><a href="#home">홈</a><a href="#official">공식 게임</a><a href="#mine">채굴장</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
+  <nav class="top-links"><a href="#home">홈</a><a href="#official">공식 게임</a><a href="#community">커뮤니티</a><a href="#mine">채굴장</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
   <label class="search"><span>🔍</span><input id="q" placeholder="게임 찾기" autocomplete="off"></label>
   <span class="coin" id="coin" title="로컬 코인">🪙 <b>—</b></span>
   <button class="me" id="meBtn">🔑 <span id="meName">로그인</span></button>
@@ -105,6 +113,12 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
       <div class="row-h"><h2>🔥 인기 게임</h2><span class="row-sub">친구들이 올린 게임 · 많이 하고 좋아요가 많을수록 위로 올라와요</span><button class="row-btn" id="upBtn">＋ 게임 올리기</button></div>
       <div class="cards" id="gameCards"></div>
       <p class="note">친구들이 올린 게임이에요. 새 창에서 열려요.</p>
+    </section>
+    <section class="row" id="community">
+      <div class="row-h"><h2>💬 커뮤니티</h2><span class="row-sub">공지와 이야기, 코인 이벤트를 만나요</span><button class="row-btn" id="postBtn">✏️ 글쓰기</button></div>
+      <div id="adminTools" hidden class="btns" style="margin-bottom:10px"><button class="ghost" id="dropBtn">🎁 코인 뿌리기</button></div>
+      <div id="drops"></div>
+      <div id="posts"></div>
     </section>
     <section class="row" id="mine">
       <div class="row-h"><h2>⛏ 로컬 코인 채굴장</h2><span class="row-sub">KS STUDIO 채굴장 게임을 하고 로컬 코인을 받아요! 게임마다 하루 1번.</span></div>
@@ -176,7 +190,7 @@ var Store=(function(){
 })();
 
 /* ───────── 상태 ───────── */
-var S={uid:"",owner:false,accounts:[],admin:false,games:[],likes:[],buys:[],reports:[],mines:[],wallets:[],wallet:null,q:""};
+var S={uid:"",owner:false,accounts:[],admin:false,games:[],likes:[],buys:[],reports:[],mines:[],posts:[],comments:[],drops:[],openPost:"",wallets:[],wallet:null,q:""};
 var HOSTS=["itch.io","github.io","vercel.app","netlify.app","pages.dev","onrender.com","scratch.mit.edu"];
 var START_COINS=100;
 
@@ -229,6 +243,7 @@ function drawHome(){
     var done=w.claims&&w.claims[m.id]===today();
     return '<div><a class="card" href="'+esc(/^https:\/\//.test(m.url)?m.url:"#")+'" target="_blank" rel="noopener noreferrer"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue(m.name)+',55%,45%),hsl('+((hue(m.name)+50)%360)+',55%,25%))">⛏<span class="tag">'+(done?"✅ 오늘 완료":"🪙 +"+m.coins)+'</span></div><b>'+esc(m.name)+'</b><small>'+esc(m.sub)+'</small></a><div class="uc-act"><button data-claim="'+esc(m.id)+'">🪙 오늘 보상 받기</button></div></div>';
   }).join("")||'<p class="note">채굴장 게임은 곧 올라와요!</p>';
+  drawCommunity();
   if(S.admin)drawAdmin();
   if(curGame())drawView();
 }
@@ -355,6 +370,78 @@ async function adminDelAccount(id){
   if(!S.admin||id===S.uid)return;
   if(!(await ask("🗑 계정을 지울까요?",id+" — 이 사람이 올린 게임도 함께 지워져요.")))return;
   try{await deleteAccount(id);toast("계정을 지웠어요")}catch(e){toast("❌ 지우지 못했어요")}
+}
+
+
+/* ───────── 커뮤니티: 공지 · 글 · 댓글 · 코인 뿌리기 ───────── */
+function fdate(t){var d=new Date(t||0);return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function drawCommunity(){
+  $("adminTools").hidden=!S.admin;
+  var w=myWallet();
+  $("drops").innerHTML=S.drops.slice().sort(function(a,b){return b.created-a.created}).map(function(d){
+    var got=S.uid&&w.claims&&w.claims["drop_"+d.id];
+    return '<div class="drop"><span style="font-size:26px">🎁</span><div><b>'+esc(d.title)+'</b><div class="meta" style="font-size:12px;opacity:.85">누구나 한 번 받을 수 있어요 · '+fdate(d.created)+'</div></div><span class="sp"></span><span class="coin" style="color:#ffe082">🪙 +'+d.coins+'</span>'+
+      '<button class="go" data-drop="'+esc(d.id)+'"'+(got?" disabled style=\"opacity:.6\"":"")+'>'+(got?"✅ 받았어요":"받기")+'</button>'+(S.admin?' <button class="danger" data-ddel="'+esc(d.id)+'">삭제</button>':"")+'</div>';
+  }).join("");
+  var list=S.posts.slice().sort(function(a,b){return (b.notice?1:0)-(a.notice?1:0)||b.created-a.created});
+  $("posts").innerHTML=list.map(function(p){
+    var cs=S.comments.filter(function(c){return c.p===p.id}).sort(function(a,b){return a.created-b.created});
+    var open=S.openPost===p.id,canDel=S.admin||p.author===S.uid;
+    return '<div class="post'+(p.notice?" notice":"")+'" data-pid="'+esc(p.id)+'"><h4 data-ptoggle>'+(p.notice?"📢 ":"")+esc(p.title)+' <small style="font-weight:400;color:var(--muted)">💬 '+cs.length+'</small></h4>'+
+      '<div class="meta">'+(p.notice?"공지 · ":"")+'👤 '+esc(p.authorName||"")+' · '+fdate(p.created)+'</div>'+
+      (open?'<div class="body">'+esc(p.body)+'</div>'+cs.map(function(c){return '<div class="cmt"><b>'+esc(c.name)+'</b> '+esc(c.text)+' <small>'+fdate(c.created)+'</small>'+((S.admin||c.u===S.uid)?' <button class="danger" data-cdel="'+esc(c.id)+'" style="padding:0 6px">×</button>':"")+'</div>'}).join("")+
+        '<div class="cform"><input class="cin" maxlength="200" placeholder="댓글을 남겨요"><button class="go" data-csend>등록</button></div>'+(canDel?'<div style="margin-top:8px"><button class="danger" data-pdel="'+esc(p.id)+'">🗑 글 지우기</button></div>':""):"")+'</div>';
+  }).join("")||'<p class="note">아직 글이 없어요. 첫 글을 남겨 보세요!</p>';
+}
+function writePost(){
+  if(needLogin())return;
+  dialog('<h3>✏️ 글쓰기</h3><label>제목<input id="pTitle" maxlength="60"></label><label>내용<textarea id="pBody" rows="5" maxlength="2000"></textarea></label>'+
+    (S.admin?'<label style="flex-direction:row;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="pNotice" style="width:auto"> 📢 공지로 올리기 (맨 위에 고정)</label>':"")+
+    '<div class="btns"><button class="go" id="pGo">올리기</button><button class="ghost" id="pX">닫기</button></div><div class="msg" id="pMsg"></div>');
+  $("pX").onclick=closeDlg;
+  $("pGo").onclick=async function(){
+    var t=$("pTitle").value.trim(),b=$("pBody").value.trim();
+    if(!t)return $("pMsg").textContent="제목을 적어 주세요";
+    var id=rid();
+    try{await Store.set("posts",id,{title:t,body:b,author:S.uid,authorName:name(),notice:!!(S.admin&&$("pNotice")&&$("pNotice").checked),created:Date.now()});S.openPost=id;closeDlg();toast("올렸어요")}
+    catch(e){$("pMsg").textContent="올리지 못했어요"}
+  };
+}
+async function addComment(pid,text){
+  if(needLogin())return;text=text.trim();if(!text)return;
+  try{await Store.set("comments",rid(),{p:pid,u:S.uid,name:name(),text:text.slice(0,200),created:Date.now()})}catch(e){toast("❌ 등록하지 못했어요")}
+}
+async function delPost(id){
+  if(!(await ask("🗑 글을 지울까요?","댓글도 함께 지워져요.")))return;
+  try{await Promise.all(S.comments.filter(function(c){return c.p===id}).map(function(c){return Store.del("comments",c.id)}));await Store.del("posts",id);toast("지웠어요")}catch(e){toast("❌ 지우지 못했어요")}
+}
+async function claimDrop(id){
+  if(needLogin())return;
+  var d=S.drops.find(function(x){return x.id===id});if(!d)return;
+  var w=myWallet();w.claims=w.claims||{};
+  if(w.claims["drop_"+id])return toast("이미 받았어요");
+  w.claims["drop_"+id]=true;w.coins+=d.coins;
+  try{await saveWallet(w);toast("🎁 로컬 코인 +"+d.coins+"!")}catch(e){toast("❌ 받지 못했어요")}
+}
+function makeDrop(){
+  if(!S.admin)return;
+  dialog('<h3>🎁 코인 뿌리기</h3><label>이름<input id="dTitle" maxlength="40" placeholder="예: 오픈 기념 코인!"></label><label>한 사람당 코인<input id="dCoins" type="number" min="1" max="10000" value="50"></label>'+
+    '<label>방식<select id="dMode"><option value="drop">🎁 이벤트로 올리기 (사람들이 눌러서 받아요)</option><option value="all">⚡ 지금 가입한 모두에게 바로 지급</option></select></label>'+
+    '<div class="btns"><button class="go" id="dGo">뿌리기</button><button class="ghost" id="dX">닫기</button></div><div class="msg" id="dMsg"></div>');
+  $("dX").onclick=closeDlg;
+  $("dGo").onclick=async function(){
+    var t=$("dTitle").value.trim()||"코인 선물",c=Math.max(1,Math.min(10000,Math.floor(+$("dCoins").value||0))),m=$("dMode").value;
+    try{
+      if(m==="drop"){await Store.set("drops",rid(),{title:t,coins:c,created:Date.now(),by:S.uid});toast("🎁 이벤트를 열었어요")}
+      else{
+        if(!(await ask("⚡ "+S.wallets.length+"명에게 🪙 "+c+"씩 지급할까요?","")))return;
+        await Promise.all(S.wallets.map(function(x){var n=Object.assign({},x);n.coins=(n.coins||0)+c;return saveWallet(n)}));
+        await Store.set("posts",rid(),{title:"🎁 "+t,body:"모두에게 로컬 코인 "+c+"개를 드렸어요!",author:S.uid,authorName:"KS STUDIO",notice:true,created:Date.now()});
+        toast("✅ 지급했어요");
+      }
+      closeDlg();
+    }catch(e){$("dMsg").textContent="처리하지 못했어요"}
+  };
 }
 
 /* ───────── 대화창 ───────── */
@@ -485,6 +572,14 @@ document.body.addEventListener("click",async function(e){
   if(el=t.closest("[data-rdel]"))return Store.del("reports",el.dataset.rdel);
   if(el=t.closest("[data-off]")){var gg=gameById(el.dataset.off),c=Object.assign({},gg);delete c.id;c.official=!gg.official;if(c.official)c.ownerName="KS STUDIO";return Store.set("games",gg.id,c)}
   if(el=t.closest("[data-adm]")){var ac=S.accounts.find(function(a){return a.id===el.dataset.adm});if(ac){var c2=Object.assign({},ac);delete c2.id;c2.admin=!ac.admin;return Store.set("accounts",ac.id,c2)}}
+  if(t.closest("#postBtn"))return writePost();
+  if(t.closest("#dropBtn"))return makeDrop();
+  if(el=t.closest("[data-drop]"))return claimDrop(el.dataset.drop);
+  if(el=t.closest("[data-ddel]"))return Store.del("drops",el.dataset.ddel);
+  if(el=t.closest("[data-ptoggle]")){var pid=el.closest(".post").dataset.pid;S.openPost=S.openPost===pid?"":pid;return drawCommunity()}
+  if(el=t.closest("[data-csend]")){var box=el.closest(".post"),inp=box.querySelector(".cin"),tx=inp.value;inp.value="";return addComment(box.dataset.pid,tx)}
+  if(el=t.closest("[data-cdel]"))return Store.del("comments",el.dataset.cdel);
+  if(el=t.closest("[data-pdel]"))return delPost(el.dataset.pdel);
   if(el=t.closest("[data-delacc]"))return adminDelAccount(el.dataset.delacc);
   if(el=t.closest("[data-reset]"))return adminReset(el.dataset.reset);
   if(el=t.closest("[data-give]")){var ww=S.wallets.find(function(x){return x.id===el.dataset.give});if(ww){var n=Object.assign({},ww);n.coins+=100;return saveWallet(n)}}
@@ -499,7 +594,7 @@ window.addEventListener("hashchange",function(){
 /* ───────── 시작 ───────── */
 (async function(){
   await Store.init();await who();
-  [["games","games"],["likes","likes"],["buys","buys"],["reports","reports"],["mines","mines"],["wallets","wallets"],["accounts","accounts"]].forEach(function(p){
+  [["games","games"],["likes","likes"],["buys","buys"],["reports","reports"],["mines","mines"],["posts","posts"],["comments","comments"],["drops","drops"],["wallets","wallets"],["accounts","accounts"]].forEach(function(p){
     Store.watch(p[0],function(list){S[p[1]]=list;drawHome()});
   });
   drawHome();
