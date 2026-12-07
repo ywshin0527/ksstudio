@@ -234,7 +234,7 @@ function drawHome(){
 function drawAdmin(){
   var rep=S.reports.map(function(r){var g=gameById(r.g);return '<tr><td>🚩 '+esc(g?g.name:r.g)+'</td><td>'+esc(r.reason||"")+'</td><td><button class="ghost" data-rdel="'+esc(r.id)+'">처리됨</button></td></tr>'}).join("");
   var gm=S.games.map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
-  var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+'</td><td>🪙 '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> '+'</td></tr>'}).join("");
+  var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td>🪙 '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button></td></tr>'}).join("");
   var mn=S.mines.map(function(m){return '<tr><td>⛏ '+esc(m.name)+'</td><td>🪙 '+m.coins+'</td><td><button class="danger" data-mdel="'+esc(m.id)+'">삭제</button></td></tr>'}).join("");
   $("adminBox").innerHTML='<h3>채굴장 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 코인</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
 }
@@ -296,6 +296,39 @@ function authDialog(tab){
     }catch(e){m.textContent="처리하지 못했어요 (권한이 없을 수 있어요)"}
   };
   $("auGo").onclick=go;$("auPw").onkeydown=function(e){if(e.key==="Enter"&&!up)go()};
+}
+
+
+/* ───────── 비밀번호 초기화 · 바꾸기 ───────── */
+async function setPassword(id,pw){
+  var acc=S.accounts.find(function(a){return a.id===id});if(!acc)throw new Error("no account");
+  var c=Object.assign({},acc);delete c.id;c.salt=rid();c.hash=await hashPw(pw,c.salt);
+  await Store.set("accounts",id,c);
+}
+function pwDialog(title,note,fields,onOk){
+  dialog('<h3>'+esc(title)+'</h3>'+(note?'<div class="note">'+esc(note)+'</div>':"")+fields.map(function(f,i){return '<label>'+esc(f)+'<input class="pwf" type="password" maxlength="40" id="pwf'+i+'"></label>'}).join("")+
+    '<label style="flex-direction:row;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="pwShow" style="width:auto"> 비밀번호 보기</label><div class="btns"><button class="go" id="pwOk">확인</button><button class="ghost" id="pwNo">닫기</button></div><div class="msg" id="pwMsg"></div>');
+  $("pwShow").onchange=function(){var t=this.checked?"text":"password";document.querySelectorAll(".pwf").forEach(function(i){i.type=t})};
+  $("pwNo").onclick=closeDlg;
+  $("pwOk").onclick=async function(){
+    var v=fields.map(function(_,i){return $("pwf"+i).value});
+    try{var err=await onOk(v);if(err)$("pwMsg").textContent=err;else closeDlg()}catch(e){$("pwMsg").textContent="처리하지 못했어요"}
+  };
+}
+function adminReset(id){
+  if(!S.admin)return;
+  pwDialog("🔑 비밀번호 초기화 — "+id,"새 임시 비밀번호를 정해서 그 사람에게 알려 주세요. 로그인 후 '비밀번호 바꾸기'로 바꿀 수 있어요.",["새 임시 비밀번호 (4자 이상)"],async function(v){
+    if(v[0].length<4)return "4자 이상으로 적어 주세요";
+    await setPassword(id,v[0]);toast("✅ "+id+" 비밀번호를 초기화했어요");
+  });
+}
+function changePw(){
+  var acc=myAccount();if(!acc)return;
+  pwDialog("🔑 비밀번호 바꾸기","",["지금 비밀번호","새 비밀번호 (4자 이상)"],async function(v){
+    if(await hashPw(v[0],acc.salt)!==acc.hash)return "지금 비밀번호가 틀렸어요";
+    if(v[1].length<4)return "새 비밀번호는 4자 이상이에요";
+    await setPassword(S.uid,v[1]);toast("✅ 비밀번호를 바꿨어요");
+  });
 }
 
 /* ───────── 대화창 ───────── */
@@ -403,8 +436,9 @@ function addMine(){
 $("q").oninput=function(){S.q=this.value.trim().toLowerCase();drawHome()};
 $("meBtn").onclick=function(){
   if(!S.uid)return authDialog("login");
-  dialog('<h3>🙂 '+esc(name())+'</h3><div class="note">아이디: '+esc(S.uid)+(S.admin?" · 🛡 어드민":"")+'</div><div class="btns"><button class="go" id="mRen">이름 바꾸기</button><button class="ghost" id="mOut">로그아웃</button><button class="ghost" id="mX">닫기</button></div>');
+  dialog('<h3>🙂 '+esc(name())+'</h3><div class="note">아이디: '+esc(S.uid)+(S.admin?" · 🛡 어드민":"")+'</div><div class="btns"><button class="go" id="mRen">이름 바꾸기</button><button class="ghost" id="mPw">비밀번호 바꾸기</button><button class="ghost" id="mOut">로그아웃</button><button class="ghost" id="mX">닫기</button></div>');
   $("mX").onclick=closeDlg;
+  $("mPw").onclick=function(){closeDlg();changePw()};
   $("mOut").onclick=function(){closeDlg();setSession("");toast("로그아웃했어요")};
   $("mRen").onclick=async function(){closeDlg();var v=await ask("🙂 이름 바꾸기","게임 카드에 보이는 이름이에요.",true);
     if(v&&v.trim()){var w=myWallet();w.name=v.trim().slice(0,16);try{await saveWallet(w)}catch(e){toast("❌ 저장하지 못했어요")}}};
@@ -424,6 +458,7 @@ document.body.addEventListener("click",async function(e){
   if(el=t.closest("[data-rdel]"))return Store.del("reports",el.dataset.rdel);
   if(el=t.closest("[data-off]")){var gg=gameById(el.dataset.off),c=Object.assign({},gg);delete c.id;c.official=!gg.official;if(c.official)c.ownerName="KS STUDIO";return Store.set("games",gg.id,c)}
   if(el=t.closest("[data-adm]")){var ac=S.accounts.find(function(a){return a.id===el.dataset.adm});if(ac){var c2=Object.assign({},ac);delete c2.id;c2.admin=!ac.admin;return Store.set("accounts",ac.id,c2)}}
+  if(el=t.closest("[data-reset]"))return adminReset(el.dataset.reset);
   if(el=t.closest("[data-give]")){var ww=S.wallets.find(function(x){return x.id===el.dataset.give});if(ww){var n=Object.assign({},ww);n.coins+=100;return saveWallet(n)}}
 });
 window.addEventListener("hashchange",function(){
