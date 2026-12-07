@@ -495,7 +495,7 @@ async function report(g){
 }
 
 /* ───────── 게임 올리기 ───────── */
-var logoData="";
+var logoData="",logoJob=null;
 function squareLogo(file){
   return new Promise(function(res,rej){
     var r=new FileReader();r.onerror=rej;
@@ -506,8 +506,12 @@ function squareLogo(file){
     };im.src=r.result};r.readAsDataURL(file);
   });
 }
-$("upLogo").onchange=async function(){logoData="";var f=this.files[0];if(!f)return;try{logoData=await squareLogo(f)}catch(e){$("upMsg").textContent="그림을 읽지 못했어요"}};
-function openUp(){if(needLogin())return;logoData="";["upName","upSub","upDescr","upUrl"].forEach(function(i){$(i).value=""});$("upLogo").value="";$("upMsg").textContent="";$("upOff").checked=false;$("upModal").classList.add("show")}
+$("upLogo").onchange=function(){
+  logoData="";var f=this.files[0],m=$("upMsg");if(!f)return;
+  m.style.color="var(--muted)";m.textContent="🖼 그림을 처리하는 중…";
+  logoJob=squareLogo(f).then(function(d){logoData=d;m.style.color="var(--good)";m.textContent="✅ 그림이 준비됐어요"},function(){m.style.color="";m.textContent="그림을 읽지 못했어요. png · jpg 파일을 골라 주세요"}).then(function(){logoJob=null});
+};
+function openUp(){if(needLogin())return;logoData="";["upName","upSub","upDescr","upUrl"].forEach(function(i){$(i).value=""});$("upLogo").value="";$("upMsg").textContent="";$("upMsg").style.color="";logoJob=null;$("upOff").checked=false;$("upModal").classList.add("show")}
 $("upBtn").onclick=openUp;$("upX").onclick=function(){$("upModal").classList.remove("show")};
 $("upGo").onclick=async function(){
   var m=$("upMsg"),name=$("upName").value.trim(),url=$("upUrl").value.trim();
@@ -516,12 +520,13 @@ $("upGo").onclick=async function(){
   if(!/^https:\/\//.test(url))return m.textContent="https:// 로 시작하는 주소를 넣어 주세요";
   var host;try{host=new URL(url).hostname}catch(e){return m.textContent="주소가 올바르지 않아요"}
   if(!S.admin&&!HOSTS.some(function(h){return host===h||host.slice(-h.length-1)==="."+h}))return m.textContent="올릴 수 있는 곳: "+HOSTS.join(" · ");
+  m.style.color="";if(logoJob)await logoJob;
   if(!logoData)return m.textContent="로고 그림을 골라 주세요";
   var off=S.admin&&$("upOff").checked,id=rid();
   var g={name:name,sub:$("upSub").value.trim(),descr:$("upDescr").value.trim(),url:url,logo:logoData,age:+$("upAge").value,price:+$("upPrice").value,
     owner:S.uid,ownerName:off?"KS STUDIO":name_(),official:off,plays:0,created:Date.now()};
   try{await Store.set("games",id,g);$("upModal").classList.remove("show");toast("🎉 올렸어요!");location.hash="#g-"+id}
-  catch(e){m.textContent="올리지 못했어요 (권한이 없을 수 있어요)"}
+  catch(e){m.style.color="";m.textContent="올리지 못했어요: "+((e&&e.message)||"권한이 없거나 저장 공간이 부족할 수 있어요")}
 };
 function name_(){return name()}
 
