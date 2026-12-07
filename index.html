@@ -185,7 +185,8 @@ async function who(){
   try{S.uid=localStorage.getItem(SESSION)||""}catch(e){}
 }
 function myAccount(){return S.uid?S.accounts.find(function(a){return a.id===S.uid}):null}
-function refreshAdmin(){var a=myAccount();S.admin=!!S.owner||!!(a&&a.admin)}
+var ADMINS=["scp신jam67"];
+function refreshAdmin(){S.admin=!!S.uid&&ADMINS.indexOf(S.uid)>=0}
 function myWallet(){
   if(!S.uid)return {id:"",coins:0,name:"손님",claims:{}};
   var w=S.wallets.find(function(x){return x.id===S.uid});
@@ -233,7 +234,7 @@ function drawHome(){
 function drawAdmin(){
   var rep=S.reports.map(function(r){var g=gameById(r.g);return '<tr><td>🚩 '+esc(g?g.name:r.g)+'</td><td>'+esc(r.reason||"")+'</td><td><button class="ghost" data-rdel="'+esc(r.id)+'">처리됨</button></td></tr>'}).join("");
   var gm=S.games.map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
-  var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+'</td><td>🪙 '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> '+(function(){var ac=S.accounts.find(function(a){return a.id===w.id});return ac?'<button class="ghost" data-adm="'+esc(w.id)+'">'+(ac.admin?"🛡 어드민 해제":"어드민 지정")+'</button>':""})()+'</td></tr>'}).join("");
+  var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+'</td><td>🪙 '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> '+'</td></tr>'}).join("");
   var mn=S.mines.map(function(m){return '<tr><td>⛏ '+esc(m.name)+'</td><td>🪙 '+m.coins+'</td><td><button class="danger" data-mdel="'+esc(m.id)+'">삭제</button></td></tr>'}).join("");
   $("adminBox").innerHTML='<h3>채굴장 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 코인</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
 }
@@ -281,7 +282,7 @@ function authDialog(tab){
       if(up){
         if(acc)return m.textContent="이미 있는 아이디예요";
         if(pw!==$("auPw2").value)return m.textContent="비밀번호가 서로 달라요";
-        var salt=rid(),first=Store.mode()==="local"&&S.accounts.length===0;
+        var salt=rid(),first=false;
         await Store.set("accounts",id,{salt:salt,hash:await hashPw(pw,salt),created:Date.now(),admin:first});
         await Store.set("wallets",id,{coins:START_COINS,name:id,claims:{}});
         closeDlg();setSession(id);toast("🎉 가입했어요! 로컬 코인 "+START_COINS+"개");
