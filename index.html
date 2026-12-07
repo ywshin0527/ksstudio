@@ -270,8 +270,10 @@ function authDialog(tab){
     '<label>아이디<input id="auId" maxlength="16" autocomplete="username" placeholder="2~16자 (글자·숫자·_)"></label>'+
     '<label>비밀번호<input id="auPw" type="password" maxlength="40" autocomplete="'+(up?"new-password":"current-password")+'" placeholder="4자 이상"></label>'+
     (up?'<label>비밀번호 확인<input id="auPw2" type="password" maxlength="40" autocomplete="new-password"></label><small>가입하면 로컬 코인 '+START_COINS+'개를 드려요.</small>':"")+
+    '<label style="flex-direction:row;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="auShow" style="width:auto"> 비밀번호 보기</label>'+
     '<div class="btns"><button class="go" id="auGo">'+(up?"가입하기":"로그인")+'</button><button class="ghost" id="auSw">'+(up?"로그인으로":"회원가입으로")+'</button><button class="ghost" id="auX">닫기</button></div><div class="msg" id="auMsg"></div>');
   $("auId").focus();
+  $("auShow").onchange=function(){var t=this.checked?"text":"password";$("auPw").type=t;if($("auPw2"))$("auPw2").type=t};
   $("auX").onclick=closeDlg;$("auSw").onclick=function(){authDialog(up?"login":"signup")};
   var go=async function(){
     var id=$("auId").value.trim().toLowerCase(),pw=$("auPw").value,m=$("auMsg");
