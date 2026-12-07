@@ -191,6 +191,13 @@ var Store=(function(){
 
 /* ───────── 상태 ───────── */
 var S={uid:"",owner:false,accounts:[],admin:false,games:[],likes:[],buys:[],reports:[],mines:[],posts:[],comments:[],drops:[],openPost:"",wallets:[],wallet:null,q:""};
+/* ── 개발자 공식 게임 (코드에 직접 넣어서 어느 기기에서 열어도 보여요) ── */
+var BUILTIN=[
+ {id:"shotter",name:"샷터 (SHOTTER)",sub:"스토리가 있는 FPS 게임",descr:"스토리가 있는 FPS 게임이에요.",url:"https://ywshin0527.github.io/rival-zero/",logo:"icons/shotter.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600003000},
+ {id:"prophecy",name:"금지된 예언 (PROPHECY)",sub:"귀신을 보는 남자아이 이야기",descr:"귀신을 볼 수 있는 남자아이의 이야기예요.",url:"https://ywshin0527.github.io/prophecy/",logo:"icons/prophecy.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600002000},
+ {id:"catwar",name:"고양이 대전쟁 (CATWAR)",sub:"고양이들이 나라를 위해 싸워요",descr:"고양이들이 나라를 위해 싸우는 전쟁 게임이에요.",url:"https://ywshin0527.github.io/catwar/",logo:"icons/catwar.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600001000}
+];
+S.games=BUILTIN.slice();
 var HOSTS=["itch.io","github.io","vercel.app","netlify.app","pages.dev","onrender.com","scratch.mit.edu"];
 var START_COINS=100;
 
@@ -220,7 +227,7 @@ function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;
 function thumb(g,k){
   var bg="linear-gradient(135deg,hsl("+hue(g.name)+",55%,45%),hsl("+((hue(g.name)+50)%360)+",55%,25%))";
   var age=g.age?'<span class="age a'+g.age+'">'+g.age+'+</span>':'<span class="age aall">ALL</span>';
-  return '<div class="thumb" style="background:'+bg+'">'+(g.logo&&/^data:image\//.test(g.logo)?'<img src="'+esc(g.logo)+'" alt="">':"🎮")+age+
+  return '<div class="thumb" style="background:'+bg+'">'+(g.logo&&/^(data:image\/|icons\/)/.test(g.logo)?'<img src="'+esc(g.logo)+'" alt="">':"🎮")+age+
     (g.price?'<span class="tag">🪙 '+g.price+(owned(g)&&g.owner!==S.uid?" ✅":"")+'</span>':"")+'</div>';
 }
 function card(g){
@@ -249,7 +256,7 @@ function drawHome(){
 }
 function drawAdmin(){
   var rep=S.reports.map(function(r){var g=gameById(r.g);return '<tr><td>🚩 '+esc(g?g.name:r.g)+'</td><td>'+esc(r.reason||"")+'</td><td><button class="ghost" data-rdel="'+esc(r.id)+'">처리됨</button></td></tr>'}).join("");
-  var gm=S.games.map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
+  var gm=S.games.filter(function(g){return !g.builtin}).map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
   var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td>🪙 '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button> '+(w.id===S.uid?"":'<button class="danger" data-delacc="'+esc(w.id)+'">계정 삭제</button>')+'</td></tr>'}).join("");
   var mn=S.mines.map(function(m){return '<tr><td>⛏ '+esc(m.name)+'</td><td>🪙 '+m.coins+'</td><td><button class="danger" data-mdel="'+esc(m.id)+'">삭제</button></td></tr>'}).join("");
   $("adminBox").innerHTML='<h3>채굴장 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 코인</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
@@ -267,7 +274,7 @@ function drawView(){
     ' <button class="ghost" id="likeBtn">'+(liked(g.id)?"👍 취소":"👍 좋아요")+' '+likeCount(g.id)+'</button></div></div>'+
     '<div class="gv-info"><div><small>플레이</small>'+(g.plays||0)+'</div><div><small>좋아요</small>'+likeCount(g.id)+'</div><div><small>연령</small>'+(g.age?"만 "+g.age+"세 이상":"전체 이용가")+'</div><div><small>가격</small>'+(g.price?"🪙 "+g.price:"무료")+'</div></div>'+
     '<h3>설명</h3><p style="white-space:pre-wrap">'+esc(g.descr||"설명이 없어요.")+'</p>'+
-    '<div class="btns" style="margin-top:14px">'+(mine||S.admin?'<button class="danger" id="delBtn">🗑 지우기</button>':'<button class="ghost" id="repBtn">🚩 신고</button>')+'</div>';
+    '<div class="btns" style="margin-top:14px">'+(g.builtin?'':(mine||S.admin?'<button class="danger" id="delBtn">🗑 지우기</button>':'<button class="ghost" id="repBtn">🚩 신고</button>'))+'</div>';
   document.title=g.name+" · KS STUDIO";
 }
 
@@ -467,6 +474,7 @@ async function play(g){
     var ok=await ask("🔞 만 "+g.age+"세 이상 이용 게임","「"+g.name+"」에는 만 "+g.age+"세 이하에게 적절하지 않은 내용이 있을 수 있어요. 만 "+g.age+"세 이상인가요? (위 연령 기준은 나라의 공식 등급이 아니에요)");
     if(!ok)return false;
   }
+  if(g.builtin)return true;
   try{g.plays=(g.plays||0)+1;var c=Object.assign({},g);delete c.id;await Store.set("games",g.id,c)}catch(e){}
   return true;
 }
@@ -602,7 +610,7 @@ window.addEventListener("hashchange",function(){
 (async function(){
   await Store.init();await who();
   [["games","games"],["likes","likes"],["buys","buys"],["reports","reports"],["mines","mines"],["posts","posts"],["comments","comments"],["drops","drops"],["wallets","wallets"],["accounts","accounts"]].forEach(function(p){
-    Store.watch(p[0],function(list){S[p[1]]=list;drawHome()});
+    Store.watch(p[0],function(list){S[p[1]]=p[0]==="games"?BUILTIN.concat(list.filter(function(g){return !g.builtin&&!BUILTIN.some(function(b){return b.id===g.id})})):list;drawHome()});
   });
   drawHome();
   if(Store.mode()==="local")toast("🧪 이 브라우저에만 저장되는 모드예요",4000);
