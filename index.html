@@ -202,6 +202,10 @@ var BUILTIN=[
  {id:"catwar",name:"고양이 대전쟁 (CATWAR)",sub:"고양이들이 나라를 위해 싸워요",descr:"고양이들이 나라를 위해 싸우는 전쟁 게임이에요.",url:"https://ywshin0527.github.io/catwar/",logo:"icons/catwar.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600001000}
 ];
 S.games=BUILTIN.slice();
+/* ── 오픈 기념 코인 이벤트 · 공지 (코드에 넣어서 어느 기기에서 열어도 보여요) ── */
+var BUILTIN_DROPS=[{id:"launch500",title:"KS STUDIO 나온 기념 로컬 코인!",coins:500,created:new Date(2026,11,7,19,0).getTime(),end:new Date(2026,11,14,23,59,59).getTime(),msg:"KS STUDIO가 문을 열었어요! 🎉 기념으로 로컬 코인 500개를 드려요. 받기를 눌러 가져가세요!",builtin:true,by:"ks-studio"}];
+var BUILTIN_POSTS=[{id:"launch-notice",title:"🎉 KS STUDIO 나온 기념 로컬 코인 500개!",body:"KS STUDIO가 문을 열었어요!\n\n기념으로 로컬 코인 500개를 드려요. 위의 🎁 이벤트에서 [받기]를 눌러 가져가세요. 한 사람당 한 번 받을 수 있어요.\n\n로컬 코인으로 유료 게임을 열 수 있고, 채굴장 게임을 깨면 더 벌 수 있어요.",author:"ks-studio",authorName:"KS STUDIO",notice:true,created:new Date(2026,11,7,19,0).getTime(),builtin:true}];
+S.drops=BUILTIN_DROPS.slice();S.posts=BUILTIN_POSTS.slice();
 var HOSTS=["itch.io","github.io","vercel.app","netlify.app","pages.dev","onrender.com","scratch.mit.edu"];
 var START_COINS=100;
 
@@ -393,12 +397,12 @@ function drawCommunity(){
   $("drops").innerHTML=S.drops.filter(function(d){return S.admin||dropActive(d)}).sort(function(a,b){return b.created-a.created}).map(function(d){
     var got=S.uid&&w.claims&&w.claims["drop_"+d.id],ended=!dropActive(d);
     return '<div class="drop"><span style="font-size:26px">🎁</span><div><b>'+esc(d.title)+'</b><div class="meta" style="font-size:12px;opacity:.85">누구나 한 번 받을 수 있어요 · '+(d.end?'<b>'+endText(d)+'</b>':fdate(d.created))+(ended?' · 종료됨':'')+'</div></div><span class="sp"></span><span class="coin" style="color:#ffe082"><i class=ci></i> +'+d.coins+'</span>'+
-      '<button class="go" data-drop="'+esc(d.id)+'"'+((got||ended)?" disabled style=\"opacity:.6\"":"")+'>'+(ended?"종료":got?"✅ 받았어요":"받기")+'</button>'+(S.admin?' <button class="danger" data-ddel="'+esc(d.id)+'">삭제</button>':"")+'</div>';
+      '<button class="go" data-drop="'+esc(d.id)+'"'+((got||ended)?" disabled style=\"opacity:.6\"":"")+'>'+(ended?"종료":got?"✅ 받았어요":"받기")+'</button>'+((S.admin&&!d.builtin)?' <button class="danger" data-ddel="'+esc(d.id)+'">삭제</button>':"")+'</div>';
   }).join("");
   var list=S.posts.slice().sort(function(a,b){return (b.notice?1:0)-(a.notice?1:0)||b.created-a.created});
   $("posts").innerHTML=list.map(function(p){
     var cs=S.comments.filter(function(c){return c.p===p.id}).sort(function(a,b){return a.created-b.created});
-    var open=S.openPost===p.id,canDel=S.admin||p.author===S.uid;
+    var open=S.openPost===p.id,canDel=!p.builtin&&(S.admin||p.author===S.uid);
     return '<div class="post'+(p.notice?" notice":"")+'" data-pid="'+esc(p.id)+'"><h4 data-ptoggle>'+(p.notice?"📢 ":"")+esc(p.title)+' <small style="font-weight:400;color:var(--muted)">💬 '+cs.length+'</small></h4>'+
       '<div class="meta">'+(p.notice?"공지 · ":"")+'👤 '+esc(p.authorName||"")+' · '+fdate(p.created)+'</div>'+
       (open?'<div class="body">'+esc(p.body)+'</div>'+cs.map(function(c){return '<div class="cmt"><b>'+esc(c.name)+'</b> '+esc(c.text)+' <small>'+fdate(c.created)+'</small>'+((S.admin||c.u===S.uid)?' <button class="danger" data-cdel="'+esc(c.id)+'" style="padding:0 6px">×</button>':"")+'</div>'}).join("")+
@@ -645,7 +649,9 @@ window.addEventListener("hashchange",function(){
 (async function(){
   await Store.init();await who();
   [["games","games"],["likes","likes"],["buys","buys"],["reports","reports"],["mines","mines"],["posts","posts"],["comments","comments"],["drops","drops"],["wallets","wallets"],["accounts","accounts"]].forEach(function(p){
-    Store.watch(p[0],function(list){S[p[1]]=p[0]==="games"?BUILTIN.concat(list.filter(function(g){return !g.builtin&&!BUILTIN.some(function(b){return b.id===g.id})})):list;drawHome()});
+    Store.watch(p[0],function(list){
+      var B=p[0]==="games"?BUILTIN:p[0]==="drops"?BUILTIN_DROPS:p[0]==="posts"?BUILTIN_POSTS:null;
+      S[p[1]]=B?B.concat(list.filter(function(g){return !g.builtin&&!B.some(function(b){return b.id===g.id})})):list;drawHome()});
   });
   setTimeout(function(){S.ready=true;drawHome()},1400);
   drawHome();
