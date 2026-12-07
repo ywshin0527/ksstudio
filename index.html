@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4YjVjZjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkOTQ2ZWYiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmM2E4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjYzRkIi8+PC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyOCIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0zMCAzNFY4NiIvPjxwYXRoIGQ9Ik01OCAzNEwzMCA2Mkw1OCA4NiIvPgogICAgPHBhdGggZD0iTTEwMCA0NEM5OCAzMiA3MiAzMiA3MiA0NkM3MiA2MiAxMDAgNTYgMTAwIDc0QzEwMCA5MCA3MiA5MiA3MCA3OCIvPgogIDwvZz4KICA8cGF0aCBkPSJNOTYgMTBROTggMjIgMTEwIDI1UTk4IDI4IDk2IDQwUTk0IDI4IDgyIDI1UTk0IDIyIDk2IDEwWiIgZmlsbD0idXJsKCNzKSIvPgo8L3N2Zz4K">
 <title>KS STUDIO · 게임 광장</title>
 <style>
 :root{--bg:#0e0b1c;--bar:#16122b;--card:#1c1738;--card2:#2a2350;--text:#f3f0ff;--muted:#a49ec8;--border:#312a5c;--accent:#8b5cf6;--good:#34d399;--gold:#ffcc4d;--bad:#fb5a7a}
@@ -68,7 +67,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 
 .main{margin:56px auto 0;padding:24px 28px 40px;max-width:1200px}
 .top{background:rgba(22,18,43,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.logo{display:flex;align-items:center;gap:8px;font-size:20px}.logo i{color:inherit}.lmark{width:34px;height:34px;flex:none}.logo span{background:linear-gradient(90deg,#c4b5fd,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{background:linear-gradient(90deg,#c4b5fd,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:20px}.logo i{color:inherit}
 .top-links a{padding:4px 10px;border-radius:999px}.top-links a:hover{background:var(--card2);color:#fff}
 .search{border-radius:999px}.me{border-radius:999px}
 .hero{border-radius:22px;padding:34px 30px;margin-bottom:10px;background:radial-gradient(circle at 85% 20%,#7c3aed 0,transparent 45%),radial-gradient(circle at 10% 90%,#db2777 0,transparent 40%),#1c1738;border:1px solid var(--border)}
@@ -86,19 +85,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 </head>
 <body>
 <header class="top">
-    <a class="logo" href="#home"><svg class="lmark" viewBox="0 0 120 120" aria-hidden="true">
-  <defs>
-    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/></linearGradient>
-    <linearGradient id="ls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#ffcc4d"/></linearGradient>
-  </defs>
-  <rect width="120" height="120" rx="28" fill="url(#lg)"/>
-  <g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M30 34V86"/><path d="M58 34L30 62L58 86"/>
-    <path d="M100 44C98 32 72 32 72 46C72 62 100 56 100 74C100 90 72 92 70 78"/>
-  </g>
-  <path d="M96 10Q98 22 110 25Q98 28 96 40Q94 28 82 25Q94 22 96 10Z" fill="url(#ls)"/>
-
-</svg><span>KS <i>STUDIO</i></span></a>
+    <a class="logo" href="#home">KS <i>STUDIO</i></a>
   <nav class="top-links"><a href="#home">홈</a><a href="#official">공식 게임</a><a href="#mine">채굴장</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
   <label class="search"><span>🔍</span><input id="q" placeholder="게임 찾기" autocomplete="off"></label>
   <span class="coin" id="coin" title="로컬 코인">🪙 <b>—</b></span>
