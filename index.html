@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIxOTIgLTYwIDkwMCA5MDAiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZnYiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjNGI1ZmQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjVjZjYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYzYTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmI4MDAiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iZnIiIGN4PSIuNSIgY3k9Ii40NSIgcj0iLjYiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzdjM2FlZCIgc3RvcC1vcGFjaXR5PSIuNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiMDgxNiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3QgeD0iMTkyIiB5PSItNjAiIHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiByeD0iMjAwIiBmaWxsPSIjMGIwODE2Ii8+PHJlY3QgeD0iMTkyIiB5PSItNjAiIHdpZHRoPSI5MDAiIGhlaWdodD0iOTAwIiByeD0iMjAwIiBmaWxsPSJ1cmwoI2ZyKSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKC00MCAyMCkiPjxnIGZpbGw9IiNmZmYiPjxwb2x5Z29uIHBvaW50cz0iMjUwLDI2MCAzNTAsMjYwIDM1MCw1OTAgMjUwLDU5MCIvPjxwb2x5Z29uIHBvaW50cz0iMzUwLDQ3MCAzNTAsMzg1IDUyMCwyNjAgNjQ1LDI2MCIvPjxwb2x5Z29uIHBvaW50cz0iNDI1LDQyNSA2NTAsNTkwIDUyNSw1OTAgMzUwLDQ3MCIvPjwvZz48cGF0aCBkPSJNOTM4IDI5OCBINzcyIEw3MDcgMzQ1IFYzOTIgTDc2NyA0MjggSDg2NiBMOTMxIDQ3MCBWNTEwIEw4NjYgNTU2IEg3MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmdikiIHN0cm9rZS13aWR0aD0iNjgiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTA0MCAxNTAgUTEwNTAgMjIyIDExMTUgMjQwIFExMDUwIDI1OCAxMDQwIDMzMCBRMTAzMCAyNTggOTY1IDI0MCBRMTAzMCAyMjIgMTA0MCAxNTBaIiBmaWxsPSJ1cmwoI2ZnKSIvPjwvZz48L3N2Zz4=">
 <title>KS STUDIO · 게임 광장</title>
 <style>
 :root{--bg:#0e0b1c;--bar:#16122b;--card:#1c1738;--card2:#2a2350;--text:#f3f0ff;--muted:#a49ec8;--border:#312a5c;--accent:#8b5cf6;--good:#34d399;--gold:#ffcc4d;--bad:#fb5a7a}
@@ -67,7 +68,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 
 .main{margin:56px auto 0;padding:24px 28px 40px;max-width:1200px}
 .top{background:rgba(22,18,43,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.logo{background:linear-gradient(90deg,#c4b5fd,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:20px}.logo i{color:inherit}
+.logo{display:flex;align-items:center;gap:9px;font-size:20px}.logo i{color:inherit}.lmark{width:38px;height:38px;flex:none;border-radius:10px}.logo span{background:linear-gradient(90deg,#c4b5fd,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .top-links a{padding:4px 10px;border-radius:999px}.top-links a:hover{background:var(--card2);color:#fff}
 .search{border-radius:999px}.me{border-radius:999px}
 .hero{border-radius:22px;padding:34px 30px;margin-bottom:10px;background:radial-gradient(circle at 85% 20%,#7c3aed 0,transparent 45%),radial-gradient(circle at 10% 90%,#db2777 0,transparent 40%),#1c1738;border:1px solid var(--border)}
@@ -85,7 +86,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 </head>
 <body>
 <header class="top">
-    <a class="logo" href="#home">KS <i>STUDIO</i></a>
+    <a class="logo" href="#home"><svg class="lmark" xmlns="http://www.w3.org/2000/svg" viewBox="192 -60 900 900"><defs><linearGradient id="hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#ffb800"/></linearGradient><radialGradient id="hr" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#7c3aed" stop-opacity=".5"/><stop offset="1" stop-color="#0b0816" stop-opacity="0"/></radialGradient></defs><rect x="192" y="-60" width="900" height="900" rx="200" fill="#0b0816"/><rect x="192" y="-60" width="900" height="900" rx="200" fill="url(#hr)"/><g transform="translate(-40 20)"><g fill="#fff"><polygon points="250,260 350,260 350,590 250,590"/><polygon points="350,470 350,385 520,260 645,260"/><polygon points="425,425 650,590 525,590 350,470"/></g><path d="M938 298 H772 L707 345 V392 L767 428 H866 L931 470 V510 L866 556 H700" fill="none" stroke="url(#hv)" stroke-width="68" stroke-linejoin="miter"/><path d="M1040 150 Q1050 222 1115 240 Q1050 258 1040 330 Q1030 258 965 240 Q1030 222 1040 150Z" fill="url(#hg)"/></g></svg><span>KS <i>STUDIO</i></span></a>
   <nav class="top-links"><a href="#home">홈</a><a href="#official">공식 게임</a><a href="#mine">채굴장</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
   <label class="search"><span>🔍</span><input id="q" placeholder="게임 찾기" autocomplete="off"></label>
   <span class="coin" id="coin" title="로컬 코인">🪙 <b>—</b></span>
