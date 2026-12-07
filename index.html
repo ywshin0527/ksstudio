@@ -234,7 +234,7 @@ function drawHome(){
 function drawAdmin(){
   var rep=S.reports.map(function(r){var g=gameById(r.g);return '<tr><td>🚩 '+esc(g?g.name:r.g)+'</td><td>'+esc(r.reason||"")+'</td><td><button class="ghost" data-rdel="'+esc(r.id)+'">처리됨</button></td></tr>'}).join("");
   var gm=S.games.map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
-  var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td>🪙 '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button></td></tr>'}).join("");
+  var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td>🪙 '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button> '+(w.id===S.uid?"":'<button class="danger" data-delacc="'+esc(w.id)+'">계정 삭제</button>')+'</td></tr>'}).join("");
   var mn=S.mines.map(function(m){return '<tr><td>⛏ '+esc(m.name)+'</td><td>🪙 '+m.coins+'</td><td><button class="danger" data-mdel="'+esc(m.id)+'">삭제</button></td></tr>'}).join("");
   $("adminBox").innerHTML='<h3>채굴장 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 코인</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
 }
@@ -329,6 +329,31 @@ function changePw(){
     if(v[1].length<4)return "새 비밀번호는 4자 이상이에요";
     await setPassword(S.uid,v[1]);toast("✅ 비밀번호를 바꿨어요");
   });
+}
+
+
+/* ───────── 계정 삭제 ───────── */
+async function deleteAccount(id){
+  var jobs=[];
+  S.likes.filter(function(l){return l.u===id}).forEach(function(l){jobs.push(Store.del("likes",l.id))});
+  S.buys.filter(function(b){return b.u===id}).forEach(function(b){jobs.push(Store.del("buys",b.id))});
+  S.games.filter(function(g){return g.owner===id}).forEach(function(g){jobs.push(Store.del("games",g.id))});
+  await Promise.all(jobs);
+  await Store.del("wallets",id);
+  await Store.del("accounts",id);
+}
+function delMyAccount(){
+  var acc=myAccount();if(!acc)return;
+  var n=S.games.filter(function(g){return g.owner===S.uid}).length;
+  pwDialog("🗑 계정 삭제","정말 지울까요? 코인 "+myWallet().coins+"개와 좋아요, 구매 기록이 사라지고"+(n?" 내가 올린 게임 "+n+"개도 함께 지워져요":"")+". 되돌릴 수 없어요. 비밀번호를 한 번 더 넣어 주세요.",["비밀번호"],async function(v){
+    if(await hashPw(v[0],acc.salt)!==acc.hash)return "비밀번호가 틀렸어요";
+    var id=S.uid;await deleteAccount(id);setSession("");toast("계정을 지웠어요");
+  });
+}
+async function adminDelAccount(id){
+  if(!S.admin||id===S.uid)return;
+  if(!(await ask("🗑 계정을 지울까요?",id+" — 이 사람이 올린 게임도 함께 지워져요.")))return;
+  try{await deleteAccount(id);toast("계정을 지웠어요")}catch(e){toast("❌ 지우지 못했어요")}
 }
 
 /* ───────── 대화창 ───────── */
@@ -436,9 +461,10 @@ function addMine(){
 $("q").oninput=function(){S.q=this.value.trim().toLowerCase();drawHome()};
 $("meBtn").onclick=function(){
   if(!S.uid)return authDialog("login");
-  dialog('<h3>🙂 '+esc(name())+'</h3><div class="note">아이디: '+esc(S.uid)+(S.admin?" · 🛡 어드민":"")+'</div><div class="btns"><button class="go" id="mRen">이름 바꾸기</button><button class="ghost" id="mPw">비밀번호 바꾸기</button><button class="ghost" id="mOut">로그아웃</button><button class="ghost" id="mX">닫기</button></div>');
+  dialog('<h3>🙂 '+esc(name())+'</h3><div class="note">아이디: '+esc(S.uid)+(S.admin?" · 🛡 어드민":"")+'</div><div class="btns"><button class="go" id="mRen">이름 바꾸기</button><button class="ghost" id="mPw">비밀번호 바꾸기</button><button class="ghost" id="mOut">로그아웃</button><button class="danger" id="mDel">🗑 계정 삭제</button><button class="ghost" id="mX">닫기</button></div>');
   $("mX").onclick=closeDlg;
   $("mPw").onclick=function(){closeDlg();changePw()};
+  $("mDel").onclick=function(){closeDlg();delMyAccount()};
   $("mOut").onclick=function(){closeDlg();setSession("");toast("로그아웃했어요")};
   $("mRen").onclick=async function(){closeDlg();var v=await ask("🙂 이름 바꾸기","게임 카드에 보이는 이름이에요.",true);
     if(v&&v.trim()){var w=myWallet();w.name=v.trim().slice(0,16);try{await saveWallet(w)}catch(e){toast("❌ 저장하지 못했어요")}}};
@@ -458,6 +484,7 @@ document.body.addEventListener("click",async function(e){
   if(el=t.closest("[data-rdel]"))return Store.del("reports",el.dataset.rdel);
   if(el=t.closest("[data-off]")){var gg=gameById(el.dataset.off),c=Object.assign({},gg);delete c.id;c.official=!gg.official;if(c.official)c.ownerName="KS STUDIO";return Store.set("games",gg.id,c)}
   if(el=t.closest("[data-adm]")){var ac=S.accounts.find(function(a){return a.id===el.dataset.adm});if(ac){var c2=Object.assign({},ac);delete c2.id;c2.admin=!ac.admin;return Store.set("accounts",ac.id,c2)}}
+  if(el=t.closest("[data-delacc]"))return adminDelAccount(el.dataset.delacc);
   if(el=t.closest("[data-reset]"))return adminReset(el.dataset.reset);
   if(el=t.closest("[data-give]")){var ww=S.wallets.find(function(x){return x.id===el.dataset.give});if(ww){var n=Object.assign({},ww);n.coins+=100;return saveWallet(n)}}
 });
