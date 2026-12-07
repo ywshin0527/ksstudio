@@ -625,15 +625,15 @@ var W=640,H=360,TS=1024,LAPS=3,HOR=Math.floor(H*0.4),F=W*0.62,CAMH=26,CAMBACK=52
 var MAXV=235,ACC=175,DRAG=70,BRK=320,TURN=2.4;
 
 var MAPS=[
- {id:"meadow",name:"푸른 초원 서킷",emoji:"🌳",seed:7,w:88,
+ {id:"meadow",name:"푸른 초원 서킷",emoji:"🌳",seed:7,w:106,
   pts:[[512,130],[760,160],[890,300],[820,450],[905,610],[780,770],[560,705],[440,840],[250,790],[165,610],[245,450],[160,300],[300,165]],
   g1:"#3f9b3f",g2:"#47a947",g3:"#2f7d33",road:"#4b4e57",curb1:"#ffffff",curb2:"#e53935",line:"rgba(255,255,255,.6)",
   sky:["#59b8ff","#cfeeff"],fog:[200,236,255],sil:"hills",silc:["#6aa0c9","#4f8c5a"],scen:"tree",desc:"초록 들판을 달리는 입문 코스"},
- {id:"desert",name:"사막 협곡",emoji:"🌵",seed:21,w:84,
+ {id:"desert",name:"사막 협곡",emoji:"🌵",seed:21,w:100,
   pts:[[200,200],[500,150],[800,215],[880,400],[705,480],[810,655],[650,860],[420,775],[510,610],[300,565],[150,725],[120,430]],
   g1:"#e0b868",g2:"#e8c377",g3:"#c99a4b",road:"#6a5a4a",curb1:"#ffffff",curb2:"#ff7043",line:"rgba(255,235,180,.7)",
   sky:["#ff9a5a","#ffe2b0"],fog:[255,226,180],sil:"dunes",silc:["#d98a4a","#b86a35"],scen:"cactus",desc:"좁은 협곡과 급커브가 이어지는 코스"},
- {id:"neon",name:"네온 시티",emoji:"🌃",seed:33,w:80,
+ {id:"neon",name:"네온 시티",emoji:"🌃",seed:33,w:98,
   pts:[[512,120],[830,250],[810,425],[610,420],[625,565],[865,645],[705,865],[380,885],[175,705],[300,520],[150,360],[300,195]],
   g1:"#171433",g2:"#1c1840",g3:"#2a2466",road:"#2b2b3a",curb1:"#00e5ff",curb2:"#ff2bd6",line:"rgba(0,229,255,.8)",
   sky:["#10002b","#5a189a"],fog:[60,30,110],sil:"city",silc:["#1b0a3c","#ff2bd6"],scen:"neon",desc:"밤의 도시를 가르는 화려한 코스"}
@@ -806,7 +806,7 @@ function newRace(mi){
   for(var k=0;k<6;k++){
     var back=34+Math.floor(k/2)*30,lat=(k%2?1:-1)*20,idx=(N-Math.round(back/6)+N)%N,p=M.cl[idx],tt=[M.cl[(idx+1)%N][0]-M.cl[(idx-1+N)%N][0],M.cl[(idx+1)%N][1]-M.cl[(idx-1+N)%N][1]],l=Math.hypot(tt[0],tt[1])||1;tt=[tt[0]/l,tt[1]/l];
     var isP=(k===4);
-    karts.push({n:isP?NAMES[0]:NAMES[(k<4?k+1:k)%6],col:isP?COLORS[0]:COLORS[(k<4?k+1:k)%6],x:p[0]-tt[1]*lat,y:p[1]+tt[0]*lat,a:Math.atan2(tt[1],tt[0]),v:0,boost:0,lap:-1,idx:idx,prog:0,ai:!isP,sf:.74+((k*37)%10)/100*1.2,off:(k%3-1)*14,fin:false,finT:0,pl:isP});
+    karts.push({n:isP?NAMES[0]:NAMES[(k<4?k+1:k)%6],col:isP?COLORS[0]:COLORS[(k<4?k+1:k)%6],x:p[0]-tt[1]*lat,y:p[1]+tt[0]*lat,a:Math.atan2(tt[1],tt[0]),v:0,boost:0,lap:-1,idx:idx,prog:0,ai:!isP,sf:.6+((k*37)%10)/100*1.3,off:(k%3-1)*14,fin:false,finT:0,pl:isP});
   }
   karts.forEach(function(q){q.idx=nearestIdx(M,q.x,q.y);q.prog=q.lap*N+q.idx});
   var pl=karts.filter(function(q){return q.pl})[0];
@@ -814,7 +814,7 @@ function newRace(mi){
 }
 function stepKart(k,dt,inp,M){
   var ter=terr(M,k.x,k.y);if(ter===2)k.boost=1.15;
-  var max=MAXV*(k.boost>0?1.55:1)*(ter===0?.45:1)*(k.ai?k.sfe:1);
+  var max=MAXV*(k.boost>0?1.55:1)*(ter===0?.78:1)*(k.ai?k.sfe:1);
   if(inp.th>0)k.v+=ACC*dt;else k.v-=DRAG*dt*(k.v>0?1:-1)*(Math.abs(k.v)>4?1:0);
   if(inp.br>0)k.v-=BRK*dt;
   if(k.v>max)k.v=Math.max(max,k.v-ACC*2.2*dt);
@@ -826,7 +826,7 @@ function stepKart(k,dt,inp,M){
 function aiInput(k,M,pProg){
   var N=M.N,tgt=M.cl[(k.idx+16)%N],tn=M.cl[(k.idx+17)%N],dx=tn[0]-tgt[0],dy=tn[1]-tgt[1],l=Math.hypot(dx,dy)||1,tx=tgt[0]-dy/l*k.off,ty=tgt[1]+dx/l*k.off;
   var want=Math.atan2(ty-k.y,tx-k.x),diff=nang(want-k.a);
-  var cl=clamp((pProg-k.prog)/N*.3,-.06,.05);k.sfe=k.sf+cl;
+  var cl=clamp((pProg-k.prog)/N*.3,-.1,.0);k.sfe=k.sf+cl;
   return {st:clamp(diff*2.4,-1,1),th:(Math.abs(diff)>.75&&k.v>120)?0:1,br:(Math.abs(diff)>1.1&&k.v>140)?1:0};
 }
 function trackProg(k,M){
@@ -838,8 +838,8 @@ function playerInput(){
   var st=0,th=0,br=0;
   if(keys.ArrowLeft||keys.a||keys.A||touch.l)st-=1;if(keys.ArrowRight||keys.d||keys.D||touch.r)st+=1;
   if(keys.ArrowUp||keys.w||keys.W||touch.g)th=1;if(keys.ArrowDown||keys.s||keys.S||keys[" "]||touch.b)br=1;
-  var sx=Math.abs(stick.x)>.12?stick.x:0;st=clamp(st+sx,-1,1);if(stick.y<-.5)th=1;if(stick.y>.5)br=1;
-  return {st:st,th:th,br:br};
+  var sx=Math.abs(stick.x)>.12?stick.x:0;st=clamp(st+sx,-1,1);if(stick.y>.5)br=1;
+  return {st:st,th:br?0:1,br:br};
 }
 function update(dt){
   var M=S.M,karts=S.karts,N=M.N;
@@ -849,7 +849,11 @@ function update(dt){
     var pp=S.pl.prog;
     karts.forEach(function(k){
       var inp;
-      if(k.pl&&!k.fin&&!cur._auto)inp=playerInput();
+      if(k.pl&&!k.fin&&!cur._auto){inp=playerInput();
+        // 핸들 보조: 트랙 방향으로 살짝 도와줘요
+        var gt=M.cl[(k.idx+9)%M.N],want=Math.atan2(gt[1]-k.y,gt[0]-k.x),ad=nang(want-k.a);
+        inp.st=clamp(inp.st*.85+clamp(ad*1.6,-1,1)*.5,-1,1);
+        k.stS=(k.stS||0)+(inp.st-(k.stS||0))*Math.min(1,dt*10);inp.st=k.stS}
       else{inp=aiInput(k,M,pp);if(k.pl)k.sfe=1}
       if(S.state==="done"&&k.pl)inp={st:0,th:0,br:1};
       stepKart(k,dt,inp,M);
@@ -1021,7 +1025,7 @@ function menu(){
   var p=panel('<h2>🏎️ 카트 레이스</h2><div style="color:#a49ec8">6대가 3바퀴를 달려요. <b style="color:#ffd54f">3등 안에 들면 맵 클리어 → 🪙 '+REWARD+' 로컬 코인!</b> (클리어할 때마다 받아요)</div>'+
     (logged?"":'<div style="color:#ffb74d">⚠ 로그인하지 않았어요. 로그인해야 코인을 받아요.</div>')+
     '<div class="kt-maps">'+MAPS.map(function(m,i){return '<button class="kt-map" data-i="'+i+'"><img src="'+preview(i)+'" alt=""><b>'+m.emoji+' '+m.name+'</b><small>'+m.desc+'</small></button>'}).join("")+'</div>'+
-    '<small style="color:#a49ec8">조작: ← → 핸들 · ↑ 가속 · ↓/스페이스 브레이크 (터치는 왼쪽 조이스틱 + 오른쪽 GO · 브레이크 버튼) · 주황 화살표 판은 부스트!</small>');
+    '<small style="color:#a49ec8">자동 가속! ← → 핸들 · ↓/스페이스 브레이크 · 핸들 보조가 트랙을 따라가게 도와줘요 (터치는 왼쪽 조이스틱 + 오른쪽 GO · 브레이크 버튼) · 주황 화살표 판은 부스트!</small>');
   p.querySelectorAll(".kt-map").forEach(function(b){b.onclick=function(){start(+b.dataset.i)}});
 }
 function start(i){hidePanel();newRace(i);cur.map=i}
