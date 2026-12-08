@@ -98,6 +98,11 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .maint[hidden]{display:none!important}
 .mbox{max-width:460px}.mico{font-size:64px}.mbox h1{font-size:38px;margin:10px 0 8px}.mbox p{color:#d9ccff;font-size:17px;margin:0 0 14px}.mbox small{display:block;color:var(--muted)}
 .maintlink{margin-top:34px;background:none;border:0;color:#6f66a0;font-size:12px;text-decoration:underline}
+.miner{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#1e1640,#0d0824);border:1px solid var(--tc,#4a2f9a);border-radius:14px;padding:14px 18px;margin-bottom:16px;flex-wrap:wrap}
+.mi-ico{font-size:44px;width:68px;height:68px;display:grid;place-items:center;border-radius:50%;background:#0006;border:2px solid var(--tc,#4a2f9a);box-shadow:0 0 18px color-mix(in srgb,var(--tc,#a78bfa) 45%,transparent)}
+.mi-body{flex:1;min-width:200px}.mi-body b{font-size:19px;color:var(--tc,#fff)}.mi-body small,.mi-st small{display:block;color:var(--muted);margin-top:4px}
+.mi-bar{height:10px;background:#0008;border-radius:999px;overflow:hidden;margin-top:6px}.mi-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tc,#a78bfa),#f472b6);border-radius:999px}
+.mi-st{text-align:right}.mi-st b{font-size:22px}
 /* ===== v2 redesign: arcade console look (sidebar + teal palette) ===== */
 :root{--bg:#06040f;--bar:#0b0818;--card:#120d26;--card2:#1e1640;--text:#f4f0ff;--muted:#a79fcb;--border:#2a2052;--accent:#a78bfa;--accent2:#f472b6}
 body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),var(--bg)}
@@ -189,7 +194,8 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),
       <div id="posts"></div>
     </section>
     <section class="row" id="mine">
-      <div class="row-h"><h2><em>COIN MINE</em>로컬 코인 채굴장</h2><span class="row-sub">KS STUDIO 채굴장 게임을 하고 로컬 코인을 받아요! 게임마다 하루 1번.</span></div>
+      <div class="row-h"><h2><em>COIN MINE</em>로컬 코인 채굴장</h2><span class="row-sub">채굴할수록 광부 등급이 오르고, 연속으로 채굴하면 보너스 코인이 붙어요!</span></div>
+      <div id="minerPanel"></div>
       <div class="cards" id="mineCards"></div>
     </section>
     <section class="row" id="admin" hidden>
@@ -311,6 +317,16 @@ function card(g){
     '<div class="uc-act"><span>▶ '+(g.plays||0)+'</span><button data-like class="'+(liked(g.id)?"on":"")+'">👍 '+likeCount(g.id)+'</button></div></div>';
 }
 function matches(g){var q=S.q;return !q||g.name.toLowerCase().indexOf(q)>=0||(g.ownerName||"").toLowerCase().indexOf(q)>=0}
+function drawMiner(){
+  var el=$("minerPanel");if(!el)return;
+  if(!S.uid){el.innerHTML='<div class="miner"><div class="mi-ico">🪨</div><div class="mi-body"><b>로그인하면 광부 기록이 쌓여요</b><small>채굴할 때마다 등급이 오르고, 연속으로 채굴하면 보너스 코인을 받아요.</small></div></div>';return}
+  var w=myWallet(),m=w.mined||0,ti=tierOf(m),T=TIERS[ti],N=TIERS[ti+1];
+  var pct=N?Math.min(100,Math.round((m-T.at)/(N.at-T.at)*100)):100;
+  var t=today(),y=ymd(new Date(Date.now()-864e5));
+  var st=(w.lastMine===t||w.lastMine===y)?(w.streak||0):0, did=w.lastMine===t;
+  var nb=Math.min(did?st:st,5);
+  el.innerHTML='<div class="miner" style="--tc:'+T.c+'"><div class="mi-ico">'+T.i+'</div><div class="mi-body"><b>'+esc(T.n)+'</b><div class="mi-bar"><i style="width:'+pct+'%"></i></div><small>누적 채굴 '+m+(N?' · 다음 등급 '+N.i+' '+esc(N.n)+'까지 '+(N.at-m)+' 남음':' · 최고 등급!')+'</small></div><div class="mi-st"><b>🔥 '+st+'일</b><small>'+(did?'오늘 채굴 완료 · 내일 보너스 +'+Math.min(st,5):'오늘 채굴하면 보너스 +'+Math.min(st,5))+'</small></div></div>';
+}
 function drawHome(){
   refreshAdmin();$("maint").hidden=!(MAINTENANCE&&!S.admin);var w=myWallet();
   $("coin").innerHTML='<i class=ci></i> <b>'+(S.uid?w.coins:"—")+'</b>';$("meName").textContent=S.uid?w.name:"로그인";
@@ -329,7 +345,7 @@ function drawHome(){
     var done=w.claims&&w.claims[m.id]===today();
     return '<div><a class="card" href="'+esc(/^https:\/\//.test(m.url)?m.url:"#")+'" target="_blank" rel="noopener noreferrer"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue(m.name)+',55%,45%),hsl('+((hue(m.name)+50)%360)+',55%,25%))">⛏<span class="tag">'+(done?"✅ 오늘 완료":"<i class=ci></i> +"+m.coins)+'</span></div><b>'+esc(m.name)+'</b><small>'+esc(m.sub)+'</small></a><div class="uc-act"><button data-claim="'+esc(m.id)+'"><i class=ci></i> 오늘 보상 받기</button></div></div>';
   }).join("");
-  drawCommunity();
+  drawMiner();drawCommunity();
   if(S.admin)drawAdmin();
   tryPopup();
   if(curGame())drawView();
@@ -650,15 +666,24 @@ $("upGo").onclick=async function(){
 function name_(){return name()}
 
 /* ───────── 채굴장: 어드민이 직접 만든 게임을 등록 (링크 + 하루 1번 받는 코인) ───────── */
+var TIERS=[{n:"돌멩이 광부",i:"🪨",at:0,c:"#9ca3af"},{n:"구리 광부",i:"🟤",at:30,c:"#d97706"},{n:"은 광부",i:"⚪",at:100,c:"#cbd5e1"},{n:"금 광부",i:"🟡",at:300,c:"#fbbf24"},{n:"다이아 광부",i:"💎",at:1000,c:"#67e8f9"}];
+function tierOf(m){var t=0;TIERS.forEach(function(x,i){if(m>=x.at)t=i});return t}
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function mineRecord(w,n){
+  var t=today(),y=ymd(new Date(Date.now()-864e5));
+  if(w.lastMine!==t){w.streak=(w.lastMine===y)?(w.streak||0)+1:1;w.lastMine=t}
+  var bonus=Math.min(Math.max((w.streak||1)-1,0),5);
+  w.coins+=n+bonus;w.mined=(w.mined||0)+n+bonus;return bonus;
+}
 async function claimMine(id){
   if(needLogin())return;
   var m=S.mines.find(function(x){return x.id===id});if(!m)return;
   var w=myWallet();w.claims=w.claims||{};
   if(w.claims[id]===today())return toast("오늘은 이미 받았어요. 내일 또 오세요!");
-  w.claims[id]=today();w.coins+=m.coins;
-  try{await saveWallet(w);toast("+"+m.coins+" 로컬 코인!")}catch(e){toast("❌ 코인을 저장하지 못했어요")}
+  w.claims[id]=today();var b=mineRecord(w,m.coins);
+  try{await saveWallet(w);toast("⛏ +"+(m.coins+b)+" 로컬 코인!"+(b?" (연속 "+w.streak+"일 보너스 +"+b+")":""))}catch(e){toast("❌ 코인을 저장하지 못했어요")}
 }
-window.KS_API={loggedIn:function(){return !!S.uid},reward:async function(n){if(!S.uid)return false;var w=myWallet();w.coins+=n;try{await saveWallet(w);return true}catch(e){return false}}};
+window.KS_API={loggedIn:function(){return !!S.uid},reward:async function(n){if(!S.uid)return false;var w=myWallet();var b=mineRecord(w,n);try{await saveWallet(w);if(b)toast("🔥 연속 "+w.streak+"일 보너스 +"+b+" 로컬 코인!");drawMiner();return true}catch(e){return false}}};
 function addMine(){
   dialog('<h3>⛏ 채굴장 게임 추가</h3><label>게임 이름<input id="mnName" maxlength="30"></label><label>한 줄 설명<input id="mnSub" maxlength="60"></label><label>게임 링크 (https://)<input id="mnUrl" maxlength="300"></label><label>보상 (로컬 코인)<input id="mnCoins" type="number" min="1" max="1000" value="10"></label><div class="btns"><button class="go" id="mnGo">추가</button><button class="ghost" id="mnX">닫기</button></div><div class="msg" id="mnMsg"></div>');
   $("mnX").onclick=closeDlg;
