@@ -287,7 +287,7 @@ async function who(){
   try{S.uid=localStorage.getItem(SESSION)||""}catch(e){}
 }
 function myAccount(){return S.uid?S.accounts.find(function(a){return a.id===S.uid}):null}
-var MAINTENANCE=true; /* true = 점검 중 화면 (어드민만 통과). 다시 열 때 false로 */
+var MAINTENANCE=false; /* true = 점검 중 화면 (어드민만 통과). 다시 열 때 false로 */
 var ADMINS=["scp신jam67"];
 function refreshAdmin(){S.admin=!!S.uid&&ADMINS.indexOf(S.uid)>=0}
 function myWallet(){
