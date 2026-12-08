@@ -132,6 +132,20 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),
 .box{border-radius:10px}
 .play{border-radius:8px;background:linear-gradient(90deg,#34d399,#2dd4bf);color:#04121c}
 .foot{border-top:1px dashed var(--border);padding-top:14px}
+
+.row-h{align-items:flex-end}.row-h .row-sub{padding-bottom:3px}
+.row-h h2 em{display:block;font-style:normal;font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:800;margin-bottom:3px}
+#officialCards{grid-template-columns:repeat(3,1fr)}
+#officialCards>.ucard:first-child{grid-column:1/-1;display:grid;grid-template-columns:300px 1fr;column-gap:26px;align-content:center;background:linear-gradient(120deg,#1e1640,#0d0824);border:1px solid #4a2f9a;border-radius:14px;padding:18px}
+#officialCards>.ucard:first-child .card{display:contents}
+#officialCards>.ucard:first-child .thumb{grid-row:1/span 5}
+#officialCards>.ucard:first-child .card b{font-size:30px;align-self:end;margin:0}
+#officialCards>.ucard:first-child .card small{font-size:15px;margin:4px 0 8px}
+#officialCards>.ucard:first-child .uc-by,#officialCards>.ucard:first-child .uc-act{grid-column:2}
+#gameCards{counter-reset:rk}
+#gameCards>.ucard{counter-increment:rk;position:relative}
+#gameCards>.ucard::before{content:"#" counter(rk);position:absolute;left:-6px;top:-8px;z-index:2;background:linear-gradient(135deg,#fbbf24,#f472b6);color:#1a0b44;font-weight:900;font-size:13px;padding:2px 9px;border-radius:999px;box-shadow:0 3px 8px #0008}
+@media(max-width:900px){#officialCards{grid-template-columns:repeat(2,1fr)}#officialCards>.ucard:first-child{grid-template-columns:1fr;padding:12px}#officialCards>.ucard:first-child .thumb{grid-row:auto}#officialCards>.ucard:first-child .card b{font-size:20px}#officialCards>.ucard:first-child .uc-by,#officialCards>.ucard:first-child .uc-act{grid-column:1}}
 @media(max-width:900px){
  .top{inset:0 0 auto 0;width:auto;height:56px;flex-direction:row;align-items:center;gap:10px;padding:0 12px;border-right:0;border-bottom:1px solid var(--border);overflow:visible}
  .logo{order:0;border:0;padding:0;margin:0}.logo span{display:none}
@@ -149,7 +163,7 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),
 <body>
 <header class="top">
     <a class="logo" href="#home"><svg class="lmark" xmlns="http://www.w3.org/2000/svg" viewBox="270 120 660 690"> <defs> <linearGradient id="Lrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f43f9e"/></linearGradient> <linearGradient id="Lkk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6defc"/><stop offset="1" stop-color="#b9a6f5"/></linearGradient> <linearGradient id="Lss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient> <linearGradient id="Lgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset="1" stop-color="#ffb300"/></linearGradient> <linearGradient id="Lgloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient> <linearGradient id="Lword" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient> <filter id="Lglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter> <filter id="Lsoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter> <filter id="Lsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#000" flood-opacity=".55"/></filter> <radialGradient id="Lcore"><stop offset="0" stop-color="#5b21b6" stop-opacity=".7"/><stop offset="1" stop-color="#5b21b6" stop-opacity="0"/></radialGradient> <clipPath id="LhexClip"><polygon points="600,150 880,310 880,630 600,790 320,630 320,310"/></clipPath> </defs> <!-- 엠블럼 번짐 --> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="url(#Lrim)" opacity=".5" filter="url(#Lsoft)"/> <!-- 육각 엠블럼 --> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="#0b0720"/> <g clip-path="url(#LhexClip)"><ellipse cx="600" cy="470" rx="300" ry="260" fill="url(#Lcore)"/></g> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="none" stroke="url(#Lrim)" stroke-width="14" stroke-linejoin="round" filter="url(#Lglow)"/> <polygon points="600,186 849,328 849,612 600,754 351,612 351,328" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linejoin="round"/> <!-- KS 모노그램 (기울임 + 사선 컷) --> <g transform="translate(600 470) skewX(-9) translate(-600 -470)" filter="url(#Lsh)"> <g> <!-- K --> <g> <polygon points="392,328 482,328 482,402 548,328 650,328 546,438 662,612 556,612 480,484 482,612 392,612" fill="url(#Lkk)"/> <polygon points="392,328 482,328 482,402 548,328 650,328 546,438 662,612 556,612 480,484 482,612 392,612" fill="url(#Lgloss)" opacity=".55"/> </g> <!-- S --> <path d="M826 380 H708 L664 418 V458 L708 488 H770 L826 524 V570 L786 600 H650" fill="none" stroke="url(#Lss)" stroke-width="64" stroke-linejoin="miter" stroke-miterlimit="3"/> <path d="M826 380 H708 L664 418 V458 L708 488 H770 L826 524 V570 L786 600 H650" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="6" stroke-linejoin="miter" transform="translate(0 -22)"/> </g> </g> <!-- 반짝이 별 --> <g filter="url(#Lglow)"><path d="M846 214 Q858 292 936 314 Q858 336 846 414 Q834 336 756 314 Q834 292 846 214Z" fill="url(#Lgold)"/></g> <path d="M846 262 Q850 298 886 314 Q850 330 846 366 Q842 330 806 314 Q842 298 846 262Z" fill="#fffbe6" opacity=".9"/>  </svg><span>KS <i>STUDIO</i></span></a>
-  <nav class="top-links"><a href="#home">홈</a><a href="#official">공식 게임</a><a href="#community">커뮤니티</a><a href="#mine">채굴장</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
+  <nav class="top-links"><a href="#home">홈</a><a href="#official">오리지널</a><a href="#games">플레이어 게임</a><a href="#community">소식 · 이야기</a><a href="#mine">채굴장</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
   <label class="search"><span>🔍</span><input id="q" placeholder="게임 찾기" autocomplete="off"></label>
   <span class="coin" id="coin" title="로컬 코인"><i class=ci></i> <b>—</b></span>
   <button class="me" id="meBtn">🔑 <span id="meName">로그인</span></button>
@@ -160,22 +174,22 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),
   <div id="home-only">
     <section class="hero"><small>KS STUDIO · GAME PLAZA</small><h1 id="hello">안녕하세요!</h1><p>KS STUDIO의 게임과 친구들이 만든 게임을 한곳에서 즐겨요.</p></section>
     <section class="row" id="official">
-      <div class="row-h"><h2>🎮 개발자 공식 게임</h2><span class="row-sub">KS STUDIO가 직접 만든 게임이에요</span></div>
+      <div class="row-h"><h2><em>ORIGINALS</em>KS STUDIO 오리지널</h2><span class="row-sub">우리가 직접 만든 게임</span></div>
       <div class="cards" id="officialCards"></div>
     </section>
     <section class="row" id="games">
-      <div class="row-h"><h2>🔥 인기 게임</h2><span class="row-sub">친구들이 올린 게임 · 많이 하고 좋아요가 많을수록 위로 올라와요</span><button class="row-btn" id="upBtn">＋ 게임 올리기</button></div>
+      <div class="row-h"><h2><em>PLAYER ZONE</em>플레이어 게임</h2><span class="row-sub">친구들이 올린 게임 · 플레이와 좋아요가 많을수록 순위가 올라가요</span><button class="row-btn" id="upBtn">＋ 게임 올리기</button></div>
       <div class="cards" id="gameCards"></div>
       <p class="note">친구들이 올린 게임이에요. 새 창에서 열려요.</p>
     </section>
     <section class="row" id="community">
-      <div class="row-h"><h2>💬 커뮤니티</h2><span class="row-sub">공지와 이야기, 코인 이벤트를 만나요</span><button class="row-btn" id="postBtn">✏️ 글쓰기</button></div>
+      <div class="row-h"><h2><em>NEWS &amp; TALK</em>소식 · 이야기</h2><span class="row-sub">공지, 이야기, 코인 이벤트</span><button class="row-btn" id="postBtn">✏️ 글쓰기</button></div>
       <div id="adminTools" hidden class="btns" style="margin-bottom:10px"><button class="ghost" id="dropBtn">🎁 코인 뿌리기</button></div>
       <div id="drops"></div>
       <div id="posts"></div>
     </section>
     <section class="row" id="mine">
-      <div class="row-h"><h2>⛏ 로컬 코인 채굴장</h2><span class="row-sub">KS STUDIO 채굴장 게임을 하고 로컬 코인을 받아요! 게임마다 하루 1번.</span></div>
+      <div class="row-h"><h2><em>COIN MINE</em>로컬 코인 채굴장</h2><span class="row-sub">KS STUDIO 채굴장 게임을 하고 로컬 코인을 받아요! 게임마다 하루 1번.</span></div>
       <div class="cards" id="mineCards"></div>
     </section>
     <section class="row" id="admin" hidden>
