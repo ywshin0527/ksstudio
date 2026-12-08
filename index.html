@@ -231,36 +231,50 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(t,ms){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("show")},ms||2600)}
-function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function today(){return ymd(new Date())}
 function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 
-/* ───────── 저장소: claude db (모두가 같이 봄) · 없으면 이 브라우저 localStorage ───────── */
+/* ───────── 서버 연결 (Render) ───────── */
+var API_URL="https://ksstudio-server.onrender.com"; /* Render 서버 주소가 다르면 여기만 바꾸세요 */
+var TOKEN_KEY="ksstudio:token";
 var Store=(function(){
-  var db=null,mode="local",subs={};
-  var LS="ksstudio:";
-  function lsAll(col){try{return JSON.parse(localStorage.getItem(LS+col)||"{}")}catch(e){return {}}}
-  function lsSave(col,o){try{localStorage.setItem(LS+col,JSON.stringify(o))}catch(e){toast("저장 공간이 부족해요")}}
-  function lsEmit(col){var o=lsAll(col);(subs[col]||[]).forEach(function(cb){cb(Object.keys(o).map(function(k){var v=o[k];v.id=k;return v}))})}
-  function dataOf(d){var v=typeof d.data==="function"?d.data():d.data;v=Object.assign({},v||{});v.id=d.id;return v}
+  var subs=[],last=null,ver="",busy=false,again=false,online=false,started=false;
+  function token(){try{return localStorage.getItem(TOKEN_KEY)||""}catch(e){return ""}}
+  async function api(method,path,body){
+    var h={},t=token();if(body)h["Content-Type"]="application/json";if(t)h.Authorization="Bearer "+t;
+    var r;try{r=await fetch(API_URL+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined})}
+    catch(e){var ne=new Error("서버에 연결하지 못했어요. 잠시 뒤에 다시 해 주세요");ne.net=true;throw ne}
+    var j={};try{j=await r.json()}catch(e){}
+    if(!r.ok||j.ok===false){var he=new Error(j.error||"요청하지 못했어요 ("+r.status+")");he.status=r.status;throw he}
+    return j;
+  }
+  async function pull(force){
+    if(busy){again=true;return}
+    busy=true;
+    try{
+      do{
+        again=false;
+        var j=await api("GET","/api/data"+((force||!ver)?"":"?v="+encodeURIComponent(ver)));force=false;
+        if(!online){online=true;var tt=$("toast");if(tt&&tt.textContent.indexOf("서버를 깨우는")>=0)tt.classList.remove("show")}
+        if(j.same)continue;
+        ver=j.v;last=j.data;subs.forEach(function(cb){cb(last)});
+      }while(again);
+    }catch(e){}finally{busy=false}
+  }
   return {
-    mode:function(){return mode},
+    mode:function(){return "server"},
     init:async function(){
-      try{if(window.claude&&claude.use){db=await Promise.race([claude.use("db"),new Promise(function(r){setTimeout(function(){r(null)},6000)})])}}catch(e){db=null}
-      mode=db?"shared":"local";return mode;
+      if(started)return;started=true;
+      setTimeout(function(){if(!online)toast("😴 서버를 깨우는 중이에요… 처음엔 최대 1분 걸려요",60000)},2500);
+      pull(true);setInterval(function(){if(!document.hidden)pull()},4000);
+      document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});
     },
-    watch:function(col,cb){
-      if(db){
-        try{db.collection(col).onSnapshot(function(s){var docs=s&&s.docs?s.docs:(Array.isArray(s)?s:[]);cb(docs.map(dataOf))});}catch(e){cb([])}
-      }else{(subs[col]=subs[col]||[]).push(cb);lsEmit(col)}
-    },
-    set:async function(col,id,obj){
-      if(db){await db.collection(col).doc(id).set(obj)}
-      else{var o=lsAll(col);o[id]=obj;lsSave(col,o);lsEmit(col)}
-    },
-    del:async function(col,id){
-      if(db){await db.collection(col).doc(id).delete()}
-      else{var o=lsAll(col);delete o[id];lsSave(col,o);lsEmit(col)}
-    }
+    watchAll:function(cb){subs.push(cb);if(last)cb(last)},
+    reset:function(){ver="";pull(true)},
+    get:function(path){return api("GET",path)},
+    call:async function(path,body,noPull){var j=await api("POST",path,body||{});if(!noPull)await pull();return j},
+    set:async function(col,id,obj){await api("POST","/api/doc",{col:col,id:id,data:obj});await pull()},
+    del:async function(col,id){await api("DELETE","/api/doc/"+encodeURIComponent(col)+"/"+encodeURIComponent(id));await pull()}
   };
 })();
 
@@ -286,16 +300,13 @@ async function who(){
   try{var u=await claude.use("user");if(u)S.owner=!!(await u.isOwner())||!!(await u.canEdit())}catch(e){}
   try{S.uid=localStorage.getItem(SESSION)||""}catch(e){}
 }
-function myAccount(){return S.uid?S.accounts.find(function(a){return a.id===S.uid}):null}
 var MAINTENANCE=false; /* true = 점검 중 화면 (어드민만 통과). 다시 열 때 false로 */
-var ADMINS=["scp신jam67"];
-function refreshAdmin(){S.admin=!!S.uid&&ADMINS.indexOf(S.uid)>=0}
+function refreshAdmin(){S.admin=!!S.uid&&!!S.meAdmin}
 function myWallet(){
   if(!S.uid)return {id:"",coins:0,name:"손님",claims:{}};
   var w=S.wallets.find(function(x){return x.id===S.uid});
   return w||{id:S.uid,coins:START_COINS,name:S.uid,claims:{}};
 }
-async function saveWallet(w){var c=Object.assign({},w);delete c.id;await Store.set("wallets",w.id,c)}
 function name(){return myWallet().name}
 function gameById(id){return S.games.find(function(g){return g.id===id})}
 function likeCount(id){return S.likes.filter(function(l){return l.g===id}).length}
@@ -355,7 +366,7 @@ function drawAdmin(){
   var gm=S.games.filter(function(g){return !g.builtin}).map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
   var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td><i class=ci></i> '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button> '+(w.id===S.uid?"":'<button class="danger" data-delacc="'+esc(w.id)+'">계정 삭제</button>')+'</td></tr>'}).join("");
   var mn=S.mines.map(function(m){return '<tr><td>⛏ '+esc(m.name)+'</td><td><i class=ci></i> '+m.coins+'</td><td><button class="danger" data-mdel="'+esc(m.id)+'">삭제</button></td></tr>'}).join("");
-  $("adminBox").innerHTML='<h3>채굴장 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 코인</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
+  $("adminBox").innerHTML='<h3>백업 (서버 데이터)</h3><div class="btns"><button class="ghost" data-export>⬇ 백업 내려받기</button><button class="ghost" data-import>⬆ 백업 불러오기</button></div><small class="note">무료 서버의 DB는 기간이 지나면 사라질 수 있어요. 가끔 내려받아 두세요.</small><h3>채굴장 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 코인</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
 }
 function curGame(){var m=location.hash.match(/^#g-(.+)$/);return m?m[1]:null}
 function drawView(){
@@ -376,13 +387,8 @@ function drawView(){
 
 
 /* ───────── 로그인 · 회원가입 ───────── */
-async function hashPw(pw,salt){
-  var data=new TextEncoder().encode(salt+":"+pw);
-  try{var d=await crypto.subtle.digest("SHA-256",data);return Array.from(new Uint8Array(d)).map(function(b){return ("0"+b.toString(16)).slice(-2)}).join("")}
-  catch(e){var h=5381;for(var i=0;i<data.length;i++)h=((h<<5)+h+data[i])>>>0;return "x"+h.toString(16)}
-}
 function needLogin(){if(S.uid)return false;authDialog("login");return true}
-function setSession(u){S.uid=u;try{if(u)localStorage.setItem(SESSION,u);else localStorage.removeItem(SESSION)}catch(e){}drawHome()}
+function setSession(u,t){S.uid=u;try{if(u){localStorage.setItem(SESSION,u);if(t)localStorage.setItem(TOKEN_KEY,t)}else{localStorage.removeItem(SESSION);localStorage.removeItem(TOKEN_KEY)}}catch(e){}Store.reset();drawHome()}
 function authDialog(tab){
   var up=tab==="signup";
   dialog('<h3>'+(up?"📝 회원가입":"🔑 로그인")+'</h3>'+
@@ -398,32 +404,22 @@ function authDialog(tab){
     var id=$("auId").value.trim().toLowerCase(),pw=$("auPw").value,m=$("auMsg");
     if(!/^[a-z0-9_\u3131-\u318e\uac00-\ud7a3]{2,16}$/.test(id))return m.textContent="아이디는 2~16자 (글자·숫자·_)로 만들어 주세요";
     if(pw.length<4)return m.textContent="비밀번호는 4자 이상이에요";
-    var acc=S.accounts.find(function(a){return a.id===id});
     try{
       if(up){
-        if(acc)return m.textContent="이미 있는 아이디예요";
         if(pw!==$("auPw2").value)return m.textContent="비밀번호가 서로 달라요";
-        var salt=rid(),first=false;
-        await Store.set("accounts",id,{salt:salt,hash:await hashPw(pw,salt),created:Date.now(),admin:first});
-        await Store.set("wallets",id,{coins:START_COINS,name:id,claims:{}});
-        closeDlg();setSession(id);toast("🎉 가입했어요! 로컬 코인 "+START_COINS+"개");
+        var j=await Store.call("/api/signup",{id:id,pw:pw},true);
+        closeDlg();setSession(id,j.token);toast("🎉 가입했어요! 로컬 코인 "+START_COINS+"개");
       }else{
-        if(!acc)return m.textContent="아이디나 비밀번호가 틀렸어요";
-        if(await hashPw(pw,acc.salt)!==acc.hash)return m.textContent="아이디나 비밀번호가 틀렸어요";
-        closeDlg();setSession(id);toast("어서 오세요, "+id+"!");
+        var j2=await Store.call("/api/login",{id:id,pw:pw},true);
+        closeDlg();setSession(id,j2.token);toast("어서 오세요, "+id+"!");
       }
-    }catch(e){m.textContent="처리하지 못했어요 (권한이 없을 수 있어요)"}
+    }catch(e){m.textContent=e.message||"처리하지 못했어요"}
   };
   $("auGo").onclick=go;$("auPw").onkeydown=function(e){if(e.key==="Enter"&&!up)go()};
 }
 
 
 /* ───────── 비밀번호 초기화 · 바꾸기 ───────── */
-async function setPassword(id,pw){
-  var acc=S.accounts.find(function(a){return a.id===id});if(!acc)throw new Error("no account");
-  var c=Object.assign({},acc);delete c.id;c.salt=rid();c.hash=await hashPw(pw,c.salt);
-  await Store.set("accounts",id,c);
-}
 function pwDialog(title,note,fields,onOk){
   dialog('<h3>'+esc(title)+'</h3>'+(note?'<div class="note">'+esc(note)+'</div>':"")+fields.map(function(f,i){return '<label>'+esc(f)+'<input class="pwf" type="password" maxlength="40" id="pwf'+i+'"></label>'}).join("")+
     '<label style="flex-direction:row;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="pwShow" style="width:auto"> 비밀번호 보기</label><div class="btns"><button class="go" id="pwOk">확인</button><button class="ghost" id="pwNo">닫기</button></div><div class="msg" id="pwMsg"></div>');
@@ -438,45 +434,34 @@ function adminReset(id){
   if(!S.admin)return;
   pwDialog("🔑 비밀번호 초기화 — "+id,"새 임시 비밀번호를 정해서 그 사람에게 알려 주세요. 로그인 후 '비밀번호 바꾸기'로 바꿀 수 있어요.",["새 임시 비밀번호 (4자 이상)"],async function(v){
     if(v[0].length<4)return "4자 이상으로 적어 주세요";
-    await setPassword(id,v[0]);toast("✅ "+id+" 비밀번호를 초기화했어요");
+    try{await Store.call("/api/admin/reset-password",{id:id,pw:v[0]})}catch(e){return e.message}
+    toast("✅ "+id+" 비밀번호를 초기화했어요");
   });
 }
 function changePw(){
-  var acc=myAccount();if(!acc)return;
+  if(!S.uid)return;
   pwDialog("🔑 비밀번호 바꾸기","",["지금 비밀번호","새 비밀번호 (4자 이상)"],async function(v){
-    if(await hashPw(v[0],acc.salt)!==acc.hash)return "지금 비밀번호가 틀렸어요";
     if(v[1].length<4)return "새 비밀번호는 4자 이상이에요";
-    await setPassword(S.uid,v[1]);toast("✅ 비밀번호를 바꿨어요");
+    try{var j=await Store.call("/api/change-password",{old:v[0],pw:v[1]},true);setSession(S.uid,j.token)}catch(e){return e.message}
+    toast("✅ 비밀번호를 바꿨어요");
   });
 }
 
 
 /* ───────── 계정 삭제 ───────── */
-async function deleteAccount(id){
-  var jobs=[];
-  S.likes.filter(function(l){return l.u===id}).forEach(function(l){jobs.push(Store.del("likes",l.id))});
-  S.buys.filter(function(b){return b.u===id}).forEach(function(b){jobs.push(Store.del("buys",b.id))});
-  S.games.filter(function(g){return g.owner===id}).forEach(function(g){jobs.push(Store.del("games",g.id))});
-  await Promise.all(jobs);
-  await Store.del("wallets",id);
-  await Store.del("accounts",id);
-}
 function delMyAccount(){
-  var acc=myAccount();if(!acc)return;
+  if(!S.uid)return;
   var n=S.games.filter(function(g){return g.owner===S.uid}).length;
   pwDialog("🗑 계정 삭제","정말 지울까요? 코인 "+myWallet().coins+"개와 좋아요, 구매 기록이 사라지고"+(n?" 내가 올린 게임 "+n+"개도 함께 지워져요":"")+". 되돌릴 수 없어요. 비밀번호를 한 번 더 넣어 주세요.",["비밀번호"],async function(v){
-    if(await hashPw(v[0],acc.salt)!==acc.hash)return "비밀번호가 틀렸어요";
-    var id=S.uid;await deleteAccount(id);setSession("");toast("계정을 지웠어요");
+    try{await Store.call("/api/delete-account",{pw:v[0]},true)}catch(e){return e.message}
+    setSession("");toast("계정을 지웠어요");
   });
 }
 async function adminDelAccount(id){
   if(!S.admin||id===S.uid)return;
   if(!(await ask("🗑 계정을 지울까요?",id+" — 이 사람이 올린 게임도 함께 지워져요.")))return;
-  try{await deleteAccount(id);toast("계정을 지웠어요")}catch(e){toast("❌ 지우지 못했어요")}
+  try{await Store.call("/api/admin/delete-account",{id:id});toast("계정을 지웠어요")}catch(e){toast("❌ "+e.message)}
 }
-
-
-/* ───────── 커뮤니티: 공지 · 글 · 댓글 · 코인 뿌리기 ───────── */
 function fdate(t){var d=new Date(t||0);return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function drawCommunity(){
   $("adminTools").hidden=!S.admin;
@@ -524,8 +509,7 @@ async function claimDrop(id){
   var w=myWallet();w.claims=w.claims||{};
   if(!dropActive(d))return toast("이벤트가 끝났어요");
   if(w.claims["drop_"+id])return toast("이미 받았어요");
-  w.claims["drop_"+id]=true;w.coins+=d.coins;
-  try{await saveWallet(w);toast("🎁 로컬 코인 +"+d.coins+"!")}catch(e){toast("❌ 받지 못했어요")}
+  try{var j=await Store.call("/api/claim-drop",{id:id});toast("🎁 로컬 코인 +"+j.coins+"!")}catch(e){toast("❌ "+e.message)}
 }
 function dateStr(plus){var d=new Date(Date.now()+plus*864e5);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function dropActive(d){return !d.end||d.end>Date.now()}
@@ -546,8 +530,7 @@ function makeDrop(){
         await Store.set("drops",rid(),{title:t,coins:c,created:Date.now(),by:S.uid,end:end,msg:$("dMsg2").value.trim()});toast("🎁 이벤트를 열었어요")}
       else{
         if(!(await ask("⚡ "+S.wallets.length+"명에게 "+c+"씩 지급할까요?","")))return;
-        await Promise.all(S.wallets.map(function(x){var n=Object.assign({},x);n.coins=(n.coins||0)+c;return saveWallet(n)}));
-        await Store.set("posts",rid(),{title:"🎁 "+t,body:"모두에게 로컬 코인 "+c+"개를 드렸어요!",author:S.uid,authorName:"KS STUDIO",notice:true,created:Date.now()});
+        await Store.call("/api/admin/gift-all",{coins:c,title:t});
         toast("✅ 지급했어요");
       }
       closeDlg();
@@ -602,7 +585,7 @@ async function play(g){
     if(!ok)return false;
   }
   if(g.builtin)return true;
-  try{g.plays=(g.plays||0)+1;var c=Object.assign({},g);delete c.id;await Store.set("games",g.id,c)}catch(e){}
+  try{await Store.call("/api/play",{g:g.id},true)}catch(e){}
   return true;
 }
 async function buy(g){
@@ -611,12 +594,9 @@ async function buy(g){
   if(w.coins<g.price)return toast("코인이 모자라요 (채굴장에서 벌어 보세요)");
   if(!(await ask(""+g.price+" 코인을 낼까요?","「"+g.name+"」 — 낸 코인은 올린 사람에게 가요.")))return;
   try{
-    w.coins-=g.price;await saveWallet(w);
-    var ow=S.wallets.find(function(x){return x.id===g.owner});
-    if(ow&&ow.id!==w.id){var o=Object.assign({},ow);o.coins=(o.coins||0)+g.price;await saveWallet(o)}
-    await Store.set("buys",g.id+"__"+S.uid,{g:g.id,u:S.uid,t:Date.now()});
+    await Store.call("/api/buy",{g:g.id});
     toast("✅ 열렸어요!");
-  }catch(e){toast("❌ 사지 못했어요")}
+  }catch(e){toast("❌ "+(e.message||"사지 못했어요"))}
 }
 async function removeGame(id){
   var g=gameById(id);if(!g)return;
@@ -668,22 +648,23 @@ function name_(){return name()}
 /* ───────── 채굴장: 어드민이 직접 만든 게임을 등록 (링크 + 하루 1번 받는 코인) ───────── */
 var TIERS=[{n:"돌멩이 광부",i:"🪨",at:0,c:"#9ca3af"},{n:"구리 광부",i:"🟤",at:30,c:"#d97706"},{n:"은 광부",i:"⚪",at:100,c:"#cbd5e1"},{n:"금 광부",i:"🟡",at:300,c:"#fbbf24"},{n:"다이아 광부",i:"💎",at:1000,c:"#67e8f9"}];
 function tierOf(m){var t=0;TIERS.forEach(function(x,i){if(m>=x.at)t=i});return t}
-function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function mineRecord(w,n){
-  var t=today(),y=ymd(new Date(Date.now()-864e5));
-  if(w.lastMine!==t){w.streak=(w.lastMine===y)?(w.streak||0)+1:1;w.lastMine=t}
-  var bonus=Math.min(Math.max((w.streak||1)-1,0),5);
-  w.coins+=n+bonus;w.mined=(w.mined||0)+n+bonus;return bonus;
-}
+function ymd(d){var k=new Date(d.getTime()+9*36e5);return k.getUTCFullYear()+"-"+("0"+(k.getUTCMonth()+1)).slice(-2)+"-"+("0"+k.getUTCDate()).slice(-2)}
 async function claimMine(id){
   if(needLogin())return;
   var m=S.mines.find(function(x){return x.id===id});if(!m)return;
   var w=myWallet();w.claims=w.claims||{};
   if(w.claims[id]===today())return toast("오늘은 이미 받았어요. 내일 또 오세요!");
-  w.claims[id]=today();var b=mineRecord(w,m.coins);
-  try{await saveWallet(w);toast("⛏ +"+(m.coins+b)+" 로컬 코인!"+(b?" (연속 "+w.streak+"일 보너스 +"+b+")":""))}catch(e){toast("❌ 코인을 저장하지 못했어요")}
+  try{var j=await Store.call("/api/claim-mine",{id:id});toast("⛏ +"+(j.coins+j.bonus)+" 로컬 코인!"+(j.bonus?" (연속 "+j.streak+"일 보너스 +"+j.bonus+")":""))}catch(e){toast("❌ "+e.message)}
 }
-window.KS_API={loggedIn:function(){return !!S.uid},reward:async function(n){if(!S.uid)return false;var w=myWallet();var b=mineRecord(w,n);try{await saveWallet(w);if(b)toast("🔥 연속 "+w.streak+"일 보너스 +"+b+" 로컬 코인!");drawMiner();return true}catch(e){return false}}};
+window.KS_API={loggedIn:function(){return !!S.uid},reward:async function(n){if(!S.uid)return false;try{var j=await Store.call("/api/reward",{n:n});if(j.bonus)toast("🔥 연속 "+j.streak+"일 보너스 +"+j.bonus+" 로컬 코인!");drawMiner();return true}catch(e){return false}}};
+async function exportBackup(){
+  try{var j=await Store.get("/api/admin/export");var b=new Blob([JSON.stringify(j.docs)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ksstudio-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("⬇ 백업을 내려받았어요 ("+j.docs.length+"개)")}catch(e){toast("❌ "+e.message)}
+}
+function importBackup(){
+  var f=document.createElement("input");f.type="file";f.accept="application/json,.json";
+  f.onchange=async function(){var file=f.files[0];if(!file)return;try{var docs=JSON.parse(await file.text());if(!Array.isArray(docs))throw 0;if(!(await ask("⬆ 백업을 불러올까요?","같은 항목은 덮어써요. ("+docs.length+"개)")))return;var j=await Store.call("/api/admin/import",{docs:docs});toast("✅ "+j.count+"개를 불러왔어요")}catch(e){toast("❌ 불러오지 못했어요")}};
+  f.click();
+}
 function addMine(){
   dialog('<h3>⛏ 채굴장 게임 추가</h3><label>게임 이름<input id="mnName" maxlength="30"></label><label>한 줄 설명<input id="mnSub" maxlength="60"></label><label>게임 링크 (https://)<input id="mnUrl" maxlength="300"></label><label>보상 (로컬 코인)<input id="mnCoins" type="number" min="1" max="1000" value="10"></label><div class="btns"><button class="go" id="mnGo">추가</button><button class="ghost" id="mnX">닫기</button></div><div class="msg" id="mnMsg"></div>');
   $("mnX").onclick=closeDlg;
@@ -706,7 +687,7 @@ $("meBtn").onclick=function(){
   $("mDel").onclick=function(){closeDlg();delMyAccount()};
   $("mOut").onclick=function(){closeDlg();setSession("");toast("로그아웃했어요")};
   $("mRen").onclick=async function(){closeDlg();var v=await ask("🙂 이름 바꾸기","게임 카드에 보이는 이름이에요.",true);
-    if(v&&v.trim()){var w=myWallet();w.name=v.trim().slice(0,16);try{await saveWallet(w)}catch(e){toast("❌ 저장하지 못했어요")}}};
+    if(v&&v.trim()){try{await Store.call("/api/rename",{name:v.trim().slice(0,16)})}catch(e){toast("❌ 저장하지 못했어요")}}};
 };
 document.body.addEventListener("click",async function(e){
   var t=e.target,el;
@@ -722,8 +703,9 @@ document.body.addEventListener("click",async function(e){
   if(el=t.closest("#playBtn")){var g=gameById(curGame());if(g.age&&!el.dataset.ok){e.preventDefault();if(await play(g)){el.dataset.ok=1;window.open(el.href,"_blank","noopener")||(location.href=el.href)}}else play(g);return}
   if(el=t.closest("[data-gdel]"))return removeGame(el.dataset.gdel);
   if(el=t.closest("[data-rdel]"))return Store.del("reports",el.dataset.rdel);
-  if(el=t.closest("[data-off]")){var gg=gameById(el.dataset.off),c=Object.assign({},gg);delete c.id;c.official=!gg.official;if(c.official)c.ownerName="KS STUDIO";return Store.set("games",gg.id,c)}
-  if(el=t.closest("[data-adm]")){var ac=S.accounts.find(function(a){return a.id===el.dataset.adm});if(ac){var c2=Object.assign({},ac);delete c2.id;c2.admin=!ac.admin;return Store.set("accounts",ac.id,c2)}}
+  if(el=t.closest("[data-off]")){var gg=gameById(el.dataset.off);return Store.call("/api/admin/official",{g:gg.id,official:!gg.official})}
+  if(t.closest("[data-export]"))return exportBackup();
+  if(t.closest("[data-import]"))return importBackup();
   if(t.closest("#postBtn"))return writePost();
   if(t.closest("#dropBtn"))return makeDrop();
   if(el=t.closest("[data-drop]"))return claimDrop(el.dataset.drop);
@@ -734,7 +716,7 @@ document.body.addEventListener("click",async function(e){
   if(el=t.closest("[data-pdel]"))return delPost(el.dataset.pdel);
   if(el=t.closest("[data-delacc]"))return adminDelAccount(el.dataset.delacc);
   if(el=t.closest("[data-reset]"))return adminReset(el.dataset.reset);
-  if(el=t.closest("[data-give]")){var ww=S.wallets.find(function(x){return x.id===el.dataset.give});if(ww){var n=Object.assign({},ww);n.coins+=100;return saveWallet(n)}}
+  if(el=t.closest("[data-give]"))return Store.call("/api/admin/give",{id:el.dataset.give,coins:100});
 });
 window.addEventListener("hashchange",function(){
   var h=location.hash;document.title="KS STUDIO · 게임 광장";
@@ -746,14 +728,15 @@ window.addEventListener("hashchange",function(){
 /* ───────── 시작 ───────── */
 (async function(){
   await Store.init();await who();
-  [["games","games"],["likes","likes"],["buys","buys"],["reports","reports"],["mines","mines"],["posts","posts"],["comments","comments"],["drops","drops"],["wallets","wallets"],["accounts","accounts"]].forEach(function(p){
-    Store.watch(p[0],function(list){
-      var B=p[0]==="games"?BUILTIN:p[0]==="drops"?BUILTIN_DROPS:p[0]==="posts"?BUILTIN_POSTS:null;
-      S[p[1]]=B?B.concat(list.filter(function(g){return !g.builtin&&!B.some(function(b){return b.id===g.id})})):list;drawHome()});
+  function merge(B,list){return B.concat((list||[]).filter(function(g){return !g.builtin&&!B.some(function(b){return b.id===g.id})}))}
+  Store.watchAll(function(d){
+    S.meAdmin=!!(d.me&&d.me.admin);
+    if(S.uid&&!(d.me&&d.me.uid)){S.uid="";try{localStorage.removeItem(SESSION);localStorage.removeItem(TOKEN_KEY)}catch(e){}toast("로그인이 풀렸어요. 다시 로그인해 주세요")}
+    S.games=merge(BUILTIN,d.games);S.drops=merge(BUILTIN_DROPS,d.drops);S.posts=merge(BUILTIN_POSTS,d.posts);
+    ["likes","buys","reports","mines","comments","wallets","accounts"].forEach(function(c){S[c]=d[c]||[]});
+    S.ready=true;drawHome();
   });
-  setTimeout(function(){S.ready=true;drawHome()},1400);
   drawHome();
-  if(Store.mode()==="local")toast("🧪 이 브라우저에만 저장되는 모드예요",4000);
 })();
 })();
 </script>
