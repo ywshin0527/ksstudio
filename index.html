@@ -317,7 +317,11 @@ function drawHome(){
   $("hello").textContent=S.uid?"안녕하세요, "+w.name+"!":"안녕하세요! 로그인하고 시작해요";
   $("topAdmin").hidden=!S.admin;$("admin").hidden=!S.admin;
   $("upOffL").style.display=S.admin?"flex":"none";
-  var off=S.games.filter(function(g){return g.official&&matches(g)});
+  var PIN="shotter",ORD=["shotter","prophecy","catwar","island"];
+  var off=S.games.filter(function(g){return g.official&&matches(g)}).sort(function(a,b){
+    if(a.id===PIN)return -1;if(b.id===PIN)return 1;
+    var pa=(a.plays||0)+likeCount(a.id)*5,pb=(b.plays||0)+likeCount(b.id)*5;if(pa!==pb)return pb-pa;
+    var ia=ORD.indexOf(a.id),ib=ORD.indexOf(b.id);return (ia<0?99:ia)-(ib<0?99:ib)});
   $("officialCards").innerHTML=off.map(card).join("")||'<p class="note">'+(S.q?"찾는 게임이 없어요":"KS STUDIO 게임이 곧 올라와요!")+'</p>';
   var us=S.games.filter(function(g){return !g.official&&matches(g)}).sort(function(a,b){return score(b)-score(a)});
   $("gameCards").innerHTML=us.map(card).join("")||'<p class="note">'+(S.q?"찾는 게임이 없어요":"아직 올라온 게임이 없어요. 첫 번째로 올려 보세요!")+'</p>';
