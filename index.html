@@ -847,24 +847,24 @@ function coinSVG(){
   var u="cn"+(++bbN);
   return '<svg viewBox="-10 -16 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
   '<defs><linearGradient id="'+u+'r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>'+
-  '<linearGradient id="'+u+'d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a5e"/><stop offset="1" stop-color="#1b1040"/></linearGradient>'+
+  '<linearGradient id="'+u+'d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a4fb"/><stop offset=".6" stop-color="#c9a0f7"/><stop offset="1" stop-color="#f6a7d4"/></linearGradient>'+
   '<clipPath id="'+u+'c"><circle cx="60" cy="60" r="47"/></clipPath><clipPath id="'+u+'k"><rect x="40" y="-4" width="40" height="24"/></clipPath></defs>'+
   '<ellipse cx="60" cy="116" rx="30" ry="4" fill="#000" opacity=".25"/>'+
   '<rect x="34" y="100" width="18" height="12" rx="5" fill="#a78bfa" stroke="#3b2478" stroke-width="3"/><rect x="68" y="100" width="18" height="12" rx="5" fill="#a78bfa" stroke="#3b2478" stroke-width="3"/>'+
   '<circle cx="60" cy="60" r="47" fill="url(#'+u+'r)" stroke="#3b2478" stroke-width="3.5"/>'+
-  '<circle cx="60" cy="60" r="38" fill="url(#'+u+'d)" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>'+
+  '<circle cx="60" cy="60" r="38" fill="url(#'+u+'d)" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>'+
   '<g stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){var a=i*Math.PI/6,x1=60+Math.sin(a)*42.5,y1=60-Math.cos(a)*42.5,x2=60+Math.sin(a)*45,y2=60-Math.cos(a)*45;return '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'"/>'}).join("")+'</g>'+
   '<g class="cnTop"><circle cx="60" cy="19" r="12" fill="url(#'+u+'r)" stroke="#fff" stroke-opacity=".8" stroke-width="2.5" clip-path="url(#'+u+'k)"/></g>'+
   '<rect x="40" y="19" width="40" height="9" rx="4.5" fill="#120a30" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/><rect x="45" y="22" width="30" height="3" rx="1.5" fill="#f472b6" opacity=".9"/>'+
   '<path d="M88 40l2.2 5.2 5.2 2.2-5.2 2.2L88 55l-2.2-5.2-5.2-2.2 5.2-2.2z" fill="#c4b5fd" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" transform="translate(-3 -6) scale(.9)"/>'+
   '<g clip-path="url(#'+u+'c)"><rect class="cnShine" x="-30" y="-10" width="16" height="140" fill="#fff" opacity=".5" transform="rotate(20 60 60)"/></g>'+
-  '<g stroke="#f9a8d4" stroke-width="4" stroke-linecap="round" fill="none">'+
-   '<g class="eyes bbEn" stroke="none"><path d="M38.5 58.5Q47 54.5 53.5 61V68Q53.5 74 46 74Q38.5 74 38.5 68Z" fill="#fff"/><path d="M81.5 58.5Q73 54.5 66.5 61V68Q66.5 74 74 74Q81.5 74 81.5 68Z" fill="#fff"/><circle cx="48.6" cy="65" r="2.8" fill="#7dd3fc"/><circle cx="76.6" cy="65" r="2.8" fill="#7dd3fc"/></g>'+
+  '<g stroke="#2b1d4f" stroke-width="4" stroke-linecap="round" fill="none">'+
+   '<g class="eyes bbEn" stroke="none"><path d="M38.5 58.5Q47 54.5 53.5 61V68Q53.5 74 46 74Q38.5 74 38.5 68Z" fill="#2b1d4f"/><path d="M81.5 58.5Q73 54.5 66.5 61V68Q66.5 74 74 74Q81.5 74 81.5 68Z" fill="#2b1d4f"/><circle cx="48.6" cy="65" r="2.7" fill="#fff"/><circle cx="76.6" cy="65" r="2.7" fill="#fff"/><circle cx="44" cy="70" r="1.2" fill="#fff" opacity=".8"/><circle cx="72" cy="70" r="1.2" fill="#fff" opacity=".8"/></g>'+
    '<g class="bbEs"><path d="M39 63Q46 70 53 63"/><path d="M67 63Q74 70 81 63"/></g>'+
    '<path class="bbMn" d="M54 80.5Q60 82.5 67 78.5" stroke-width="3.4"/></g>'+
-  '<g class="bbMh"><path d="M52 79Q60 87 69 77" fill="none" stroke="#f9a8d4" stroke-width="3.6" stroke-linecap="round"/><path d="M62.5 82.6L65 85.6L66.8 81.2Z" fill="#fff" stroke="#2b1d4f" stroke-width="1.2" stroke-linejoin="round"/></g>'+
+  '<g class="bbMh"><path d="M52 79Q60 87 69 77" fill="none" stroke="#2b1d4f" stroke-width="3.6" stroke-linecap="round"/><path d="M62.5 82.6L65 85.6L66.8 81.2Z" fill="#fff" stroke="#2b1d4f" stroke-width="1.2" stroke-linejoin="round"/></g>'+
   '<g class="bbMo"><ellipse cx="60" cy="83" rx="4.4" ry="4.8" fill="#2b1d4f"/><ellipse cx="60" cy="85.6" rx="2.6" ry="1.8" fill="#fb7185"/></g>'+
-  '<ellipse cx="34" cy="78" rx="7" ry="4.5" fill="#fb7185" opacity=".35"/><ellipse cx="86" cy="78" rx="7" ry="4.5" fill="#fb7185" opacity=".35"/>'+
+  '<ellipse cx="34" cy="78" rx="7" ry="4.5" fill="#fb7185" opacity=".4"/><ellipse cx="86" cy="78" rx="7" ry="4.5" fill="#fb7185" opacity=".4"/>'+
   '</svg>';
 }
 
