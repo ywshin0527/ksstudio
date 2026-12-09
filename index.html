@@ -126,6 +126,8 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .mas-body.happy svg{animation:masjump .6s,masbob 4.2s ease-in-out .6s infinite}
 .bb-p{position:fixed;z-index:34;pointer-events:none;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;opacity:.85;animation:bbp .7s ease-out forwards;filter:blur(.4px)}
 @keyframes bbp{0%{transform:translateY(0) scale(1);opacity:.85}100%{transform:translateY(-26px) scale(.1);opacity:0}}
+.mas-pick{position:fixed;right:18px;bottom:16px;z-index:35;background:var(--card2);color:var(--text);border:2px solid var(--accent);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 18px #000a}.mas-pick[hidden]{display:none!important}
+@media(max-width:900px){.mas-pick{bottom:76px;right:10px}}
 .mas-b{position:relative;max-width:270px;background:var(--card2);border:2px solid var(--accent);border-radius:16px;padding:11px 13px;box-shadow:0 8px 24px #000a;font-size:14px;line-height:1.5}
 .mas-b::after{content:"";position:absolute;right:38px;bottom:-9px;width:14px;height:14px;background:var(--card2);border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg)}
 .mas-t small{color:var(--muted)}
@@ -261,6 +263,7 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),
 <div class="modal" id="dlg"><div class="box" id="dlgBox"></div></div>
 <div id="maint" class="maint" hidden><div class="mbox"><div class="mico">🛠️</div><h1>점검 중입니다</h1><p>KS STUDIO 게임 광장을 잠시 점검하고 있어요.<br>조금만 기다렸다가 다시 들어와 주세요!</p><small>Under maintenance — please check back soon.</small><button id="maintAdmin" class="maintlink">관리자 로그인</button></div></div>
 <div id="mascot" class="mas" hidden><div id="masBubble" class="mas-b" hidden></div><button id="masBody" class="mas-body" aria-label="마스코트"></button></div>
+<button id="masPick" class="mas-pick" hidden>🐾 마스코트</button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -859,7 +862,7 @@ function coinSVG(){
   '<path d="M88 40l2.2 5.2 5.2 2.2-5.2 2.2L88 55l-2.2-5.2-5.2-2.2 5.2-2.2z" fill="#c4b5fd" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" transform="translate(-3 -6) scale(.9)"/>'+
   '<g clip-path="url(#'+u+'c)"><rect class="cnShine" x="-30" y="-10" width="16" height="140" fill="#fff" opacity=".5" transform="rotate(20 60 60)"/></g>'+
   '<g stroke="#2b1d4f" stroke-width="4" stroke-linecap="round" fill="none">'+
-   '<g class="eyes bbEn" stroke="none"><path d="M38.5 58.5Q47 54.5 53.5 61V68Q53.5 74 46 74Q38.5 74 38.5 68Z" fill="#2b1d4f"/><path d="M81.5 58.5Q73 54.5 66.5 61V68Q66.5 74 74 74Q81.5 74 81.5 68Z" fill="#2b1d4f"/><circle cx="48.6" cy="65" r="2.7" fill="#fff"/><circle cx="76.6" cy="65" r="2.7" fill="#fff"/><circle cx="44" cy="70" r="1.2" fill="#fff" opacity=".8"/><circle cx="72" cy="70" r="1.2" fill="#fff" opacity=".8"/></g>'+
+   '<g class="eyes bbEn" stroke="none"><path d="M37 59Q46 55.5 54 60.5V68Q54 72.5 49 72.5H42Q37 72.5 37 67Z" fill="#2b1d4f"/><path d="M83 59Q74 55.5 66 60.5V68Q66 72.5 71 72.5H78Q83 72.5 83 67Z" fill="#2b1d4f"/><circle cx="48.5" cy="65.5" r="2" fill="#fff"/><circle cx="71.5" cy="65.5" r="2" fill="#fff"/></g>'+
    '<g class="bbEs"><path d="M39 63Q46 70 53 63"/><path d="M67 63Q74 70 81 63"/></g>'+
    '<path class="bbMn" d="M54 80.5Q60 82.5 67 78.5" stroke-width="3.4"/></g>'+
   '<g class="bbMh"><path d="M52 79Q60 87 69 77" fill="none" stroke="#2b1d4f" stroke-width="3.6" stroke-linecap="round"/><path d="M62.5 82.6L65 85.6L66.8 81.2Z" fill="#fff" stroke="#2b1d4f" stroke-width="1.2" stroke-linejoin="round"/></g>'+
@@ -988,14 +991,16 @@ function pickMascot(){
 }
 function drawMascot(){
   var el=$("mascot");if(!el)return;
+  var mp=$("masPick");if(mp)mp.hidden=true;
   if(!S.uid||!S.ready||(MAINTENANCE&&!S.admin)){el.hidden=true;return}
   var w=myWallet(),m=mascotOf(masId());
-  if(!m){el.hidden=true;if(!S.masAsked){S.masAsked=true;var tries=0,tk=function(){if(!S.uid||mascotOf(masId())||++tries>60)return;if($("dlg").classList.contains("show"))return setTimeout(tk,1000);pickMascot()};setTimeout(tk,900)}return}
-  if(masHidden()){el.hidden=true;return}
+  if(!m){el.hidden=true;if(mp)mp.hidden=false;if(!S.masAsked){S.masAsked=true;var tries=0,tk=function(){if(!S.uid||mascotOf(masId())||++tries>60)return;if($("dlg").classList.contains("show"))return setTimeout(tk,1000);pickMascot()};setTimeout(tk,900)}return}
+  if(masHidden()){el.hidden=true;if(mp)mp.hidden=false;return}
   el.hidden=false;
   if(masState.id!==m.id){masState.id=m.id;$("masBody").innerHTML=mascotSVG(m);$("masBody").title=m.name;masSay(esc(masTone(m,m.hi.replace(/[,，]?\s*[^,，\s]+[~!…]*$/,""))),null,5500);bbSync()}
 }
 function masInit(){
+  $("masPick").onclick=function(){if(masId()){try{localStorage.removeItem("ks_mas_hide")}catch(e){}drawMascot()}else pickMascot()};
   $("masBody").onclick=function(){bb.hold=1;var b=$("masBubble");if(!b.hidden){b.hidden=true;return}masAnim("jump");masMenu()};
   $("masBubble").onclick=function(e){var x=e.target.closest&&e.target.closest("[data-ma]");if(x)masAct(x.dataset.ma)};
 }
