@@ -77,7 +77,7 @@ function limit(map, key, max, ms) {
 setInterval(() => { const t = now(); for (const m of [hits, fails]) for (const [k, a] of m) if (!a.some((x) => t - x < 600000)) m.delete(k); }, 60000).unref();
 
 /* ───── 지갑 ───── */
-const MASCOTS = ['coco', 'mungi', 'gomdol', 'cookie', 'pengpeng', 'kkumi', 'byeol', 'dungsil'];
+const MASCOTS = ['bulbul', 'coini', 'doldol', 'gamdol', 'jjirit', 'banjjak', 'malang', 'hexa'];
 function newWallet(id) { return { coins: START_COINS, name: id, claims: {} }; }
 function wallet(u) { const w = C.wallets[u]; if (!w) throw bad('지갑이 없어요', 404); return w; }
 function mineRecord(w, n) {

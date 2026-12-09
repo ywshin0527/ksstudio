@@ -701,60 +701,77 @@ function mEyes(sl){return sl?'<g class="eyes"><path d="M66 113 Q76 103 86 113" f
  '<g class="eyes"><ellipse cx="76" cy="112" rx="9" ry="11" fill="'+INK+'"/><ellipse cx="124" cy="112" rx="9" ry="11" fill="'+INK+'"/><circle cx="79" cy="108" r="3.6" fill="#fff"/><circle cx="127" cy="108" r="3.6" fill="#fff"/><circle cx="73" cy="116" r="1.8" fill="#fff"/><circle cx="121" cy="116" r="1.8" fill="#fff"/></g>'}
 function mBlush(){return '<ellipse cx="56" cy="131" rx="11" ry="7" fill="#ff8fab" opacity=".55"/><ellipse cx="144" cy="131" rx="11" ry="7" fill="#ff8fab" opacity=".55"/>'}
 function mLine(d){return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'}
+function mSpark(x,y,s){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 -16 Q2 -2 16 0 Q2 2 0 16 Q-2 2 -16 0 Q-2 -2 0 -16Z" fill="#fbbf24" stroke="#fff7c2" stroke-width="1.6" stroke-linejoin="round"/>'}
+function mGrad(id,a,b,r){return (r?'<radialGradient id="'+id+'" cx=".35" cy=".3" r=".9">':'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">')+'<stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/>'+(r?'</radialGradient>':'</linearGradient>')}
 var SP={
- cat:function(m){return mShadow()+
-  '<path d="M158 150 Q198 146 186 102" fill="none" stroke="'+INK+'" stroke-width="22" stroke-linecap="round"/><path d="M158 150 Q198 146 186 102" fill="none" stroke="'+m.b+'" stroke-width="14" stroke-linecap="round"/>'+
-  '<polygon points="36,78 46,22 90,54" fill="'+m.b+'"'+ST+'/><polygon points="164,78 154,22 110,54" fill="'+m.b+'"'+ST+'/><polygon points="48,66 53,38 76,54" fill="'+m.a+'"/><polygon points="152,66 147,38 124,54" fill="'+m.a+'"/>'+
-  mFeet(m.bl)+mBody(m.b)+mBelly(m.bl)+'<path d="M92 66 L92 78 M100 63 L100 78 M108 66 L108 78" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round"/>'+
-  mEyes()+mBlush()+'<path d="M34 120 L52 124 M32 134 L52 134 M166 120 L148 124 M168 134 L148 134" stroke="'+INK+'" stroke-width="2.5" stroke-linecap="round"/><polygon points="95,120 105,120 100,127" fill="#f472b6"/>'+mLine("M92 130 Q96 137 100 129 Q104 137 108 130")},
- bunny:function(m){return mShadow()+
-  '<ellipse cx="68" cy="44" rx="15" ry="38" transform="rotate(-8 68 44)" fill="'+m.b+'"'+ST+'/><ellipse cx="132" cy="44" rx="15" ry="38" transform="rotate(8 132 44)" fill="'+m.b+'"'+ST+'/><ellipse cx="68" cy="46" rx="7" ry="26" transform="rotate(-8 68 46)" fill="'+m.a+'"/><ellipse cx="132" cy="46" rx="7" ry="26" transform="rotate(8 132 46)" fill="'+m.a+'"/>'+
-  '<circle cx="160" cy="160" r="13" fill="#fff"'+ST+'/>'+mFeet(m.bl)+mBody(m.b)+mBelly(m.bl)+mEyes()+mBlush()+
-  '<ellipse cx="100" cy="122" rx="5" ry="3.5" fill="#f472b6"/>'+mLine("M92 130 Q100 135 108 130")+'<rect x="95" y="133" width="10" height="9" rx="2" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/>'},
- bear:function(m){return mShadow()+
-  '<circle cx="46" cy="68" r="20" fill="'+m.b+'"'+ST+'/><circle cx="154" cy="68" r="20" fill="'+m.b+'"'+ST+'/><circle cx="46" cy="68" r="10" fill="'+m.bl+'"/><circle cx="154" cy="68" r="10" fill="'+m.bl+'"/>'+
-  mFeet(m.b)+mBody(m.b)+mBelly(m.bl)+'<ellipse cx="100" cy="128" rx="26" ry="19" fill="'+m.bl+'"/>'+mEyes()+mBlush()+
-  '<ellipse cx="100" cy="121" rx="8" ry="5.5" fill="'+INK+'"/>'+mLine("M100 126 L100 131 Q94 137 90 133 M100 131 Q106 137 110 133")},
- puppy:function(m){return mShadow()+
-  '<ellipse cx="42" cy="92" rx="18" ry="36" transform="rotate(14 42 92)" fill="'+m.a+'"'+ST+'/><ellipse cx="158" cy="92" rx="18" ry="36" transform="rotate(-14 158 92)" fill="'+m.a+'"'+ST+'/>'+
-  mFeet(m.bl)+mBody(m.b)+mBelly(m.bl)+'<ellipse cx="126" cy="106" rx="20" ry="22" fill="'+m.a+'" opacity=".9"/><ellipse cx="100" cy="128" rx="22" ry="16" fill="'+m.bl+'"/>'+mEyes()+mBlush()+
-  '<ellipse cx="100" cy="120" rx="7" ry="5" fill="'+INK+'"/>'+mLine("M100 125 L100 130 M90 132 Q100 140 110 132")+'<path d="M96 136 Q100 148 104 136Z" fill="#ff7a9a" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/>'},
- penguin:function(m){return mShadow()+
-  '<ellipse cx="34" cy="122" rx="14" ry="30" transform="rotate(16 34 122)" fill="'+m.b+'"'+ST+'/><ellipse cx="166" cy="122" rx="14" ry="30" transform="rotate(-16 166 122)" fill="'+m.b+'"'+ST+'/>'+
-  mFeet(m.a)+mBody(m.b)+'<ellipse cx="100" cy="132" rx="46" ry="38" fill="#fff"/>'+mEyes()+mBlush()+
-  '<polygon points="90,121 110,121 100,136" fill="'+m.a+'"'+ST.replace('4','3')+'/>'},
- fox:function(m){return mShadow()+
-  '<ellipse cx="176" cy="130" rx="17" ry="36" transform="rotate(26 176 130)" fill="'+m.b+'"'+ST+'/><ellipse cx="190" cy="156" rx="9" ry="12" transform="rotate(26 190 156)" fill="#fff"/>'+
-  '<polygon points="34,84 42,24 88,56" fill="'+m.b+'"'+ST+'/><polygon points="166,84 158,24 112,56" fill="'+m.b+'"'+ST+'/><polygon points="45,67 48,41 69,55" fill="#7c2d12"/><polygon points="155,67 152,41 131,55" fill="#7c2d12"/>'+
-  mFeet("#7c2d12")+mBody(m.b)+mBelly(m.bl)+'<path d="M34 122 Q64 116 84 140 Q56 150 34 122Z" fill="#fff"/><path d="M166 122 Q136 116 116 140 Q144 150 166 122Z" fill="#fff"/>'+
-  mEyes()+mBlush()+'<ellipse cx="100" cy="122" rx="5" ry="4" fill="'+INK+'"/>'+mLine("M91 129 Q96 136 100 129 Q104 136 109 129")},
- star:function(m){return mShadow()+
-  '<path d="M30 70 L34 80 L44 84 L34 88 L30 98 L26 88 L16 84 L26 80Z" fill="#fff" opacity=".95"/><path d="M168 150 L171 157 L178 160 L171 163 L168 170 L165 163 L158 160 L165 157Z" fill="#fff" opacity=".95"/>'+
-  mFeet(m.a)+mBody(m.b)+mBelly(m.bl)+'<polygon points="100,12 109,33 131,35 114,50 119,72 100,60 81,72 86,50 69,35 91,33" fill="'+m.a+'"'+ST+'/>'+
-  mEyes()+mBlush()+'<path d="M90 127 Q100 146 110 127Z" fill="#c2415f" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>'},
- ghost:function(m){return mShadow()+
-  '<path d="M36 168 L36 112 Q36 48 100 48 Q164 48 164 112 L164 168 Q148 150 132 168 Q116 150 100 168 Q84 150 68 168 Q52 150 36 168Z" fill="'+m.b+'"'+ST+'/>'+
-  '<ellipse cx="30" cy="128" rx="10" ry="16" transform="rotate(24 30 128)" fill="'+m.b+'"'+ST+'/><ellipse cx="170" cy="128" rx="10" ry="16" transform="rotate(-24 170 128)" fill="'+m.b+'"'+ST+'/>'+
-  '<path d="M98 50 Q92 28 110 32" fill="none" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/><text x="148" y="50" font-size="22" font-weight="900" font-family="Arial,sans-serif" fill="#818cf8">z</text><text x="162" y="34" font-size="15" font-weight="900" font-family="Arial,sans-serif" fill="#a5b4fc">z</text>'+
-  mEyes(true)+mBlush()+'<ellipse cx="100" cy="133" rx="5" ry="6" fill="#c2415f" stroke="'+INK+'" stroke-width="3"/>'}
+ /* 불불이: 온몸이 불꽃 — 로고의 골드·핑크 그라데이션 */
+ bulbul:function(){return '<defs>'+mGrad("bb1","#fb923c","#ec4899")+mGrad("bb2","#fef08a","#fbbf24")+'</defs>'+mShadow()+
+  '<path d="M44 120 Q22 110 26 82 Q44 92 52 108Z" fill="#fb923c"'+ST+'/><path d="M156 120 Q178 110 174 82 Q156 92 148 108Z" fill="#fb923c"'+ST+'/>'+
+  '<path d="M100 16 C108 48 152 62 154 112 C156 152 130 176 100 176 C70 176 44 152 46 112 C48 82 70 70 80 42 C88 56 94 58 98 52 C100 40 98 30 100 16Z" fill="url(#bb1)"'+ST+'/>'+
+  '<path d="M100 130 C106 142 126 146 126 160 C126 170 114 174 100 174 C86 174 74 170 74 160 C74 146 94 142 100 130Z" fill="url(#bb2)"/>'+
+  mEyes()+mBlush()+'<path d="M91 126 Q100 142 109 126Z" fill="#9d174d" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>'+mSpark(166,44,1)},
+ /* 코인이: 로컬 코인이 살아난 친구 */
+ coini:function(){return '<defs>'+mGrad("ci1","#fff7c2","#f59e0b",1)+'</defs>'+mShadow()+mFeet("#f59e0b")+
+  '<circle cx="100" cy="112" r="64" fill="url(#ci1)"'+ST+'/><circle cx="100" cy="112" r="51" fill="none" stroke="#d97706" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round"/>'+
+  '<path d="M58 86 Q64 68 84 62" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>'+
+  mEyes()+mBlush()+mLine("M91 130 Q100 140 109 130")+mSpark(100,78,.6)+mSpark(168,48,.9)},
+ /* 돌돌이: 채굴장 지킴이 광부 돌멩이 */
+ doldol:function(){return '<defs>'+mGrad("dd1","#c4bfe6","#8e87bd")+'</defs>'+mShadow()+
+  '<path d="M170 156 L186 112" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/><path d="M166 112 Q184 90 198 108" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M40 132 Q36 94 70 86 Q100 82 130 86 Q164 94 160 132 Q158 176 100 176 Q42 176 40 132Z" fill="url(#dd1)"'+ST+'/>'+
+  '<polygon points="54,150 64,142 74,150 66,164" fill="#22d3ee"'+ST.replace('4','3')+'/><polygon points="136,154 146,146 154,156 144,166" fill="#f472b6"'+ST.replace('4','3')+'/>'+
+  mEyes()+mBlush()+mLine("M92 130 Q100 138 108 130")+
+  '<path d="M48 80 Q52 28 100 26 Q148 28 152 80Z" fill="#fbbf24"'+ST+'/><rect x="90" y="27" width="20" height="52" fill="#f59e0b" opacity=".7"/><rect x="38" y="74" width="124" height="13" rx="6.5" fill="#f59e0b"'+ST+'/>'+
+  '<circle cx="100" cy="52" r="19" fill="#fff7c2" opacity=".4"/><circle cx="100" cy="52" r="10" fill="#fffbe6"'+ST.replace('4','3')+'/>'},
+ /* 겜돌이: 게임패드 친구 */
+ gamdol:function(){return '<defs>'+mGrad("gd1","#a78bfa","#6d28d9")+'</defs>'+mShadow()+
+  '<path d="M100 66 Q100 44 122 38" fill="none" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/><rect x="118" y="30" width="16" height="12" rx="3" fill="#cbd5e1"'+ST.replace('4','3')+'/>'+
+  '<rect x="30" y="58" width="42" height="18" rx="9" fill="url(#gd1)"'+ST+'/><rect x="128" y="58" width="42" height="18" rx="9" fill="url(#gd1)"'+ST+'/>'+
+  '<ellipse cx="44" cy="150" rx="24" ry="28" fill="#7c3aed"'+ST+'/><ellipse cx="156" cy="150" rx="24" ry="28" fill="#7c3aed"'+ST+'/>'+
+  '<rect x="14" y="70" width="172" height="86" rx="40" fill="url(#gd1)"'+ST+'/>'+
+  '<path d="M30 98 h8 v-8 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8z" fill="#1f1147"/><circle cx="160" cy="97" r="5.5" fill="#f472b6"/><circle cx="173" cy="109" r="5.5" fill="#fbbf24"/><circle cx="160" cy="121" r="5.5" fill="#22d3ee"/><circle cx="147" cy="109" r="5.5" fill="#34d399"/>'+
+  mEyes()+mBlush()+mLine("M91 130 Q100 140 109 130")+mSpark(172,46,.9)},
+ /* 찌릿이: 번개 속도왕 (로고 하늘색) */
+ jjirit:function(){return '<defs>'+mGrad("jj1","#a5f3fc","#22d3ee")+'</defs>'+mShadow()+
+  '<polygon points="38,66 24,94 38,92 30,118 58,84 42,86" fill="#fde047"'+ST+'/><polygon points="162,66 176,94 162,92 170,118 142,84 158,86" fill="#fde047"'+ST+'/>'+
+  mFeet("#22d3ee")+mBody("url(#jj1)")+mBelly("#ecfeff")+
+  '<polygon points="106,6 76,54 98,54 88,86 126,34 104,34" fill="#fde047"'+ST+'/>'+
+  mEyes()+'<circle cx="56" cy="131" r="9" fill="#fde047" opacity=".95"/><circle cx="144" cy="131" r="9" fill="#fde047" opacity=".95"/>'+mLine("M90 128 Q100 144 110 128")+mSpark(158,30,.8)},
+ /* 반짝이: 소원 별 */
+ banjjak:function(){return '<defs>'+mGrad("bj1","#fef08a","#f59e0b")+'</defs>'+mShadow()+
+  '<polygon points="100,28 123.5,75.6 176.1,83.3 138,120.4 147,172.7 100,148 53,172.7 62,120.4 23.9,83.3 76.5,75.6" fill="'+INK+'" stroke="'+INK+'" stroke-width="16" stroke-linejoin="round"/>'+
+  '<polygon points="100,28 123.5,75.6 176.1,83.3 138,120.4 147,172.7 100,148 53,172.7 62,120.4 23.9,83.3 76.5,75.6" fill="url(#bj1)" stroke="#fcd34d" stroke-width="8" stroke-linejoin="round"/>'+
+  mEyes()+'<ellipse cx="70" cy="134" rx="10" ry="6.5" fill="#ff8fab" opacity=".6"/><ellipse cx="130" cy="134" rx="10" ry="6.5" fill="#ff8fab" opacity=".6"/>'+mLine("M92 128 Q100 137 108 128")+
+  '<path transform="translate(28 46) scale(.7)" d="M0 -16 Q2 -2 16 0 Q2 2 0 16 Q-2 2 -16 0 Q-2 -2 0 -16Z" fill="#fff"/>'+mSpark(172,40,.8)},
+ /* 말랑이: 보랏빛 슬라임 왕 */
+ malang:function(){return '<defs>'+mGrad("ml1","#c4b5fd","#7c3aed")+'</defs>'+mShadow()+
+  '<path d="M100 54 C142 54 170 88 168 126 C166 160 140 176 100 176 C60 176 34 160 32 126 C30 88 58 54 100 54Z" fill="url(#ml1)"'+ST+'/>'+
+  '<ellipse cx="68" cy="88" rx="14" ry="8" transform="rotate(-32 68 88)" fill="#fff" opacity=".6"/><circle cx="50" cy="106" r="3.5" fill="#fff" opacity=".6"/>'+
+  mEyes()+mBlush()+mLine("M90 128 Q100 140 110 128")+
+  '<path d="M72 60 L80 32 L92 48 L100 26 L108 48 L120 32 L128 60Z" fill="#fbbf24"'+ST+'/><circle cx="100" cy="46" r="4.5" fill="#f472b6"/>'},
+ /* 헥사: KS STUDIO 엠블럼 수호자 */
+ hexa:function(){return '<defs>'+mGrad("hx1","#ede9fe","#c4b5fd")+'<linearGradient id="hx2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f43f9e"/></linearGradient></defs>'+mShadow()+mFeet("#a78bfa")+
+  '<polygon points="100,22 168,60 168,138 100,176 32,138 32,60" fill="'+INK+'" stroke="'+INK+'" stroke-width="13" stroke-linejoin="round"/>'+
+  '<polygon points="100,22 168,60 168,138 100,176 32,138 32,60" fill="url(#hx1)" stroke="url(#hx2)" stroke-width="7" stroke-linejoin="round"/>'+
+  mEyes()+mBlush()+mLine("M92 128 Q100 136 108 128")+'<text x="100" y="164" text-anchor="middle" font-size="20" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#7c3aed" letter-spacing="1">KS</text>'+mSpark(170,38,.9)}
 };
 var MASC=[
- {id:"coco",name:"코코",kind:"고양이",sp:"cat",b:"#c4b5fd",bl:"#ede9fe",a:"#f9a8d4",cp:"냥~",snack:"🐟",trait:"도도해 보여도 속은 다정해요",hi:"안녕, 나는 코코야. 필요하면 불러, 냥~",
-  lines:["오늘 채굴은 했어? 연속 채굴이 중요하다냥~","햇볕 쬐고 싶다냥… 아, 게임도 좋지!","나 쓰다듬는 거 허락해 줄게냥~"]},
- {id:"mungi",name:"뭉이",kind:"토끼",sp:"bunny",b:"#fff1f6",bl:"#ffe0ec",a:"#fda4c4",cp:"뭉…",snack:"🥕",trait:"수줍지만 설명은 꼼꼼해요",hi:"저, 저는 뭉이예요… 도와줄게요, 뭉…",
-  lines:["가끔 당근 생각이 나요, 뭉…","코인은 천천히 모아도 괜찮아요, 뭉…","같이 있어 줘서 고마워요, 뭉…"]},
- {id:"gomdol",name:"곰돌",kind:"곰",sp:"bear",b:"#c08457",bl:"#e8c49a",a:"#e8c49a",cp:"곰~",snack:"🍯",trait:"느긋하고 포근한 곰이에요",hi:"어서 와요~ 곰돌이에요. 천천히 구경해요, 곰~",
-  lines:["서두르지 않아도 돼요, 곰~","꿀 한 입만 먹고 갈래요, 곰~","오늘도 포근한 하루예요, 곰~"]},
- {id:"cookie",name:"쿠키",kind:"강아지",sp:"puppy",b:"#fde7c8",bl:"#fff7ea",a:"#b7793e",cp:"멍!",snack:"🦴",trait:"에너지 넘치는 댕댕이예요",hi:"왈! 쿠키예요! 같이 놀아요, 멍!",
-  lines:["산책 가고 싶어요, 멍!","카트 레이스 같이 달려요, 멍!","꼬리가 저절로 흔들려요, 멍!"]},
- {id:"pengpeng",name:"펭펭",kind:"펭귄",sp:"penguin",b:"#3b3f7a",bl:"#fff",a:"#f59e0b",cp:"펭!",snack:"🐠",trait:"똑똑한 안내 박사예요",hi:"안내는 이 펭펭 박사에게 맡기세요, 펭!",
-  lines:["연구 결과, 연속 채굴이 이득이에요, 펭!","뒤뚱뒤뚱… 걷는 연습 중이에요, 펭!","궁금한 건 '알려줘'를 눌러요, 펭!"]},
- {id:"kkumi",name:"꾸미",kind:"여우",sp:"fox",b:"#fb923c",bl:"#fff4e6",a:"#fff",cp:"쿠쿠~",snack:"🍇",trait:"장난기 가득 말썽쟁이예요",hi:"히힛, 꾸미야! 심심하면 나랑 놀자, 쿠쿠~",
-  lines:["내 꼬리 만지면 간지러워, 쿠쿠~","비밀인데… 채굴 연속이 제일 쏠쏠해, 쿠쿠~","장난 칠 거 없나, 쿠쿠~"]},
- {id:"byeol",name:"별이",kind:"별 슬라임",sp:"star",b:"#fde047",bl:"#fef9c3",a:"#fb923c",cp:"반짝!",snack:"🍬",trait:"반짝반짝 응원단장이에요",hi:"반짝반짝! 별이가 응원할게요, 반짝!",
-  lines:["오늘도 힘내요, 반짝!","코인이 별처럼 쌓여요, 반짝!","당신은 최고의 광부예요, 반짝!"]},
- {id:"dungsil",name:"둥실이",kind:"졸린 유령",sp:"ghost",b:"#e0e7ff",bl:"#e0e7ff",a:"#c7d2fe",cp:"둥실~",snack:"🍪",trait:"졸린 눈의 느림보 유령이에요",hi:"으음… 둥실이예요… 불렀어요? 둥실~",
-  lines:["하암… 낮잠 잘까, 둥실~","천천히 둥둥 떠다녀요, 둥실~","꿈에서도 코인을 캤어요, 둥실~"]}
+ {id:"bulbul",name:"불불이",kind:"불꽃 요정",sp:"bulbul",cp:"활활!",snack:"🌶️",trait:"온몸이 불꽃인 열정 대장이에요",hi:"활활 타오르는 불불이예요! 같이 달려 봐요, 활활!",
+  lines:["연속 채굴은 불꽃처럼 이어가는 거예요, 활활!","오늘도 내 몸이 뜨끈뜨끈해요, 활활!","코인이 잔뜩 모이면 더 신나요, 활활!"]},
+ {id:"coini",name:"코인이",kind:"로컬 코인 요정",sp:"coini",cp:"짤랑!",snack:"🍪",trait:"로컬 코인이 살아난 알뜰 살림꾼이에요",hi:"나는 로컬 코인에서 태어난 코인이예요, 짤랑!",
+  lines:["내 몸값은 로컬 코인 한 개예요, 짤랑!","모으는 재미가 최고예요, 짤랑!","반짝반짝 광이 나요, 짤랑!"]},
+ {id:"doldol",name:"돌돌이",kind:"채굴장 광부",sp:"doldol",cp:"돌돌~",snack:"🍖",trait:"채굴장을 지키는 든든한 광부예요",hi:"채굴장은 내가 지켜요! 돌돌이예요, 돌돌~",
+  lines:["헬멧 불빛이 오늘도 반짝여요, 돌돌~","곡괭이질은 꾸준함이 중요해요, 돌돌~","몸에 박힌 보석이 자랑이에요, 돌돌~"]},
+ {id:"gamdol",name:"겜돌이",kind:"게임패드 친구",sp:"gamdol",cp:"삑!",snack:"🍕",trait:"게임이라면 뭐든 아는 게임 박사예요",hi:"게임이라면 나한테 맡겨요! 겜돌이예요, 삑!",
+  lines:["버튼 연타는 내 특기예요, 삑!","새 게임 올라왔나 확인해 볼까요, 삑!","연습하면 카트도 1등이에요, 삑!"]},
+ {id:"jjirit",name:"찌릿이",kind:"번개 꼬마",sp:"jjirit",cp:"찌릿!",snack:"🍌",trait:"번개처럼 빠른 속도왕이에요",hi:"번쩍! 찌릿이 등장이에요, 찌릿!",
+  lines:["빠르게 달리는 건 내 전문이에요, 찌릿!","찌릿찌릿 기운이 솟아요, 찌릿!","카트 레이스 같이 달려요, 찌릿!"]},
+ {id:"banjjak",name:"반짝이",kind:"소원 별",sp:"banjjak",cp:"반짝!",snack:"🍬",trait:"소원을 들어 주는 반짝이는 별이에요",hi:"반짝반짝! 소원 별 반짝이예요, 반짝!",
+  lines:["오늘 소원은 코인 부자예요, 반짝!","별똥별 보면 소원을 빌어요, 반짝!","당신은 최고의 광부예요, 반짝!"]},
+ {id:"malang",name:"말랑이",kind:"슬라임 왕",sp:"malang",cp:"말랑~",snack:"🍓",trait:"말랑말랑 느긋한 슬라임 왕이에요",hi:"말랑말랑~ 슬라임 왕 말랑이예요, 말랑~",
+  lines:["서두르지 말고 말랑하게 가요, 말랑~","내 왕관 멋지죠, 말랑~","푹신푹신 안아 줄까요, 말랑~"]},
+ {id:"hexa",name:"헥사",kind:"엠블럼 수호자",sp:"hexa",cp:"헥!",snack:"🍰",trait:"KS STUDIO 엠블럼을 지키는 수호자예요",hi:"KS STUDIO의 수호자 헥사예요, 헥!",
+  lines:["내 배에 새긴 KS가 자랑이에요, 헥!","광장은 내가 지키고 있어요, 헥!","여섯 개의 모서리가 반짝여요, 헥!"]}
 ];
 function mascotOf(id){return MASC.find(function(x){return x.id===id})}
 function mascotSVG(m){return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+SP[m.sp](m)+'</svg>'}

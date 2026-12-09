@@ -86,11 +86,11 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
   });
   await t('마스코트: 정해진 8마리만, 친밀도는 서버가 한 번에 최대 3씩, 로그인 필요', async () => {
     assert.strictEqual((await call('POST', '/api/mascot', { id: 'dragon' }, a)).s, 400);
-    assert.strictEqual((await call('POST', '/api/mascot', { id: 'coco' })).s, 401);
-    assert.strictEqual((await call('POST', '/api/mascot', { id: 'pengpeng' }, a)).s, 200);
+    assert.strictEqual((await call('POST', '/api/mascot', { id: 'bulbul' })).s, 401);
+    assert.strictEqual((await call('POST', '/api/mascot', { id: 'hexa' }, a)).s, 200);
     assert.strictEqual((await call('POST', '/api/mascot-love', { n: 999 }, a)).j.love, 3);
     assert.strictEqual((await call('POST', '/api/mascot-love', { n: 1 }, a)).j.love, 4);
-    const w = (await call('GET', '/api/data', null, a)).j.data.wallets[0]; assert.strictEqual(w.mascot, 'pengpeng'); assert.strictEqual(w.mlove, 4);
+    const w = (await call('GET', '/api/data', null, a)).j.data.wallets[0]; assert.strictEqual(w.mascot, 'hexa'); assert.strictEqual(w.mlove, 4);
   });
   await t('비밀번호 바꾸기, 계정 삭제', async () => {
     const r = await call('POST', '/api/change-password', { old: 'pw1234', pw: 'second1' }, a); assert.strictEqual(r.s, 200); a = r.j.token;
