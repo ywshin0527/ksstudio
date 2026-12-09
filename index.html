@@ -931,13 +931,15 @@ function bbSync(){
 }
 addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;bb.px=e.clientX;bb.py=e.clientY;bb.lm=Date.now();bb.hold=0});
 var masState={id:"",t:0};
+/* 서버가 아직 마스코트 기능을 모르면(없는 주소) 이 브라우저에 임시로 저장해서 먼저 쓸 수 있게 해요 */
+function masId(){var w=myWallet();if(w.mascot)return w.mascot;try{return localStorage.getItem("ks_mas_"+S.uid)||""}catch(e){return ""}}
 function masHidden(){try{return localStorage.getItem("ks_mas_hide")==="1"}catch(e){return false}}
 function masSay(html,btns,ms){
   var b=$("masBubble");clearTimeout(masSay.t);
   b.innerHTML='<div class="mas-t">'+html+'</div>'+(btns?'<div class="mas-btns">'+btns.map(function(x){return '<button data-ma="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>':"");
   b.hidden=false;if(ms)masSay.t=setTimeout(function(){b.hidden=true},ms);
 }
-function masMenu(){var m=mascotOf(myWallet().mascot);if(!m)return;masSay(esc(m.hi),[["guide","📘 알려줘"],["play","🎈 놀자"],["chat","💬 한마디"]].concat(m.id==="bulbul"?[["follow","🔥 따라오기 "+(bbFollowOn()?"끄기":"켜기")]]:[]).concat([["change","🔄 바꾸기"],["hide","🙈 숨기기"]]))}
+function masMenu(){var m=mascotOf(masId());if(!m)return;masSay(esc(m.hi),[["guide","📘 알려줘"],["play","🎈 놀자"],["chat","💬 한마디"]].concat(m.id==="bulbul"?[["follow","🔥 따라오기 "+(bbFollowOn()?"끄기":"켜기")]]:[]).concat([["change","🔄 바꾸기"],["hide","🙈 숨기기"]]))}
 function masFx(emoji,n){
   var host=$("mascot");for(var i=0;i<(n||3);i++){var s=document.createElement("span");s.className="mas-fl";s.textContent=emoji;s.style.right=(14+Math.random()*60)+"px";s.style.animationDelay=(i*0.12)+"s";host.appendChild(s);(function(x){setTimeout(function(){x.remove()},1500)})(s)}
 }
@@ -951,7 +953,7 @@ function masLove(n){
 function masFlush(){var n=masPend;masPend=0;(async function(){try{while(n>0){var k=Math.min(n,3);n-=k;await Store.call("/api/mascot-love",{n:k},n>0)}}catch(e){}})()}
 function masPlayMenu(m){var l=(myWallet().mlove||0)+masPend;masSay("뭐 하고 놀까요? <small>💗 친밀도 Lv."+(1+Math.floor(l/10))+" · "+l+"</small>",[["pet","🤚 쓰다듬기"],["feed","🍽 간식 "+m.snack],["dance","💃 춤추기"],["menu","← 뒤로"]])}
 function masAct(a){
-  var w=myWallet(),m=mascotOf(w.mascot);if(!m)return;
+  var w=myWallet(),m=mascotOf(masId());if(!m)return;
   if(a==="menu")return masMenu();
   if(a==="hide"){try{localStorage.setItem("ks_mas_hide","1")}catch(e){}drawMascot();return toast("마스코트를 숨겼어요. 내 이름 버튼에서 다시 불러요")}
   if(a==="follow"){var on=!bbFollowOn();try{localStorage.setItem("ks_bb_follow",on?"1":"0")}catch(e){}bb.hold=0;bbFace("happy",1200);return masSay(on?"이제 따라다닐게요! 마우스를 움직여 봐요 🔥":"여기서 얌전히 있을게요",[["menu","← 뒤로"]])}
@@ -968,7 +970,7 @@ function masAct(a){
   else if(a==="dance"){masAnim("wig");masFx("🎵",4);r=masLove(1);masSay(esc(masTone(m,"같이 춤춰요"))+(r.up?"<br>🎉 친밀도가 올랐어요!":""),[["dance","💃 한 번 더"],["play","← 뒤로"]])}
 }
 function pickMascot(){
-  var w=myWallet(),sel=w.mascot||"";
+  var w=myWallet(),sel=masId();
   dialog('<h3>🐾 마스코트 고르기</h3><div class="note">함께할 친구를 골라요. 설명도 해 주고 같이 놀 수 있어요. 언제든 바꿀 수 있어요.</div><div class="mgrid">'+
     MASC.map(function(m){return '<button class="mc'+(m.id===sel?" on":"")+'" data-mc="'+m.id+'">'+mascotSVG(m)+'<b>'+esc(m.name)+'</b><small>'+esc(m.kind)+'</small></button>'}).join("")+
     '</div><div class="mpv" id="mpv">'+(sel?esc(masTone(mascotOf(sel),mascotOf(sel).trait)):"눌러서 만나 보세요!")+'</div><div class="btns"><button class="go" id="mcGo">함께하기</button><button class="ghost" id="mcX">닫기</button></div>');
@@ -979,7 +981,7 @@ function pickMascot(){
   $("mcX").onclick=closeDlg;
   $("mcGo").onclick=async function(){
     if(!cur)return toast("친구를 먼저 골라 주세요");
-    try{await Store.call("/api/mascot",{id:cur})}catch(e){return toast("❌ "+e.message)}
+    try{await Store.call("/api/mascot",{id:cur});try{localStorage.removeItem("ks_mas_"+S.uid)}catch(e){}}catch(e){if(/없는 주소|404/.test(e.message||"")){try{localStorage.setItem("ks_mas_"+S.uid,cur)}catch(e2){}toast("서버가 아직 새 버전이 아니라 이 기기에만 저장했어요")}else return toast("❌ "+e.message)}
     try{localStorage.removeItem("ks_mas_hide")}catch(e){}
     closeDlg();masState.id="";drawMascot();var m=mascotOf(cur);masSay(esc(masTone(m,"앞으로 잘 부탁해요")),null,4000);masAnim("jump");masFx("✨",4);
   };
@@ -987,8 +989,8 @@ function pickMascot(){
 function drawMascot(){
   var el=$("mascot");if(!el)return;
   if(!S.uid||!S.ready||(MAINTENANCE&&!S.admin)){el.hidden=true;return}
-  var w=myWallet(),m=mascotOf(w.mascot);
-  if(!m){el.hidden=true;if(!S.masAsked){S.masAsked=true;var tries=0,tk=function(){if(!S.uid||mascotOf(myWallet().mascot)||++tries>60)return;if($("dlg").classList.contains("show"))return setTimeout(tk,1000);pickMascot()};setTimeout(tk,900)}return}
+  var w=myWallet(),m=mascotOf(masId());
+  if(!m){el.hidden=true;if(!S.masAsked){S.masAsked=true;var tries=0,tk=function(){if(!S.uid||mascotOf(masId())||++tries>60)return;if($("dlg").classList.contains("show"))return setTimeout(tk,1000);pickMascot()};setTimeout(tk,900)}return}
   if(masHidden()){el.hidden=true;return}
   el.hidden=false;
   if(masState.id!==m.id){masState.id=m.id;$("masBody").innerHTML=mascotSVG(m);$("masBody").title=m.name;masSay(esc(masTone(m,m.hi.replace(/[,，]?\s*[^,，\s]+[~!…]*$/,""))),null,5500);bbSync()}
