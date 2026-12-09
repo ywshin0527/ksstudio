@@ -114,6 +114,16 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 @keyframes masjump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-26px) scale(1.06,.94)}70%{transform:translateY(0) scale(.94,1.06)}100%{transform:translateY(0)}}
 @keyframes maswig{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg) translateY(-8px)}35%{transform:rotate(12deg) translateY(-2px)}55%{transform:rotate(-10deg) translateY(-8px)}75%{transform:rotate(10deg)}}
 @keyframes maseat{0%,100%{transform:scale(1)}20%{transform:scale(1.1,.9)}40%{transform:scale(.92,1.08)}60%{transform:scale(1.08,.92)}80%{transform:scale(.97,1.03)}}
+
+.bbEh,.bbEs,.bbMh{display:none}
+.mas-body.happy .bbEn,.mas-body.sleep .bbEn,.mc:hover .bbEn{display:none}.mas-body.happy .bbEh,.mc:hover .bbEh{display:inline}.mas-body.sleep .bbEs{display:inline}
+.mas-body.happy .bbMn,.mas-body.nom .bbMn,.mc:hover .bbMn{display:none}.mas-body.happy .bbMh,.mas-body.nom .bbMh,.mc:hover .bbMh{display:inline}
+.bbW{transform-box:fill-box;transform-origin:50% 100%;animation:bbfl .8s ease-in-out infinite alternate}.bbW.w2{animation-duration:.95s;animation-delay:-.3s}.bbW.w3{animation-duration:.7s;animation-delay:-.5s}
+.mas-body.mv .bbW{animation-duration:.28s}.mas-body.sleep .bbW{animation-duration:2.4s}
+@keyframes bbfl{0%{transform:scale(.92,.9) skewX(-5deg)}100%{transform:scale(1.04,1.1) skewX(5deg)}}
+.mas-body.happy svg{animation:masjump .6s,masbob 4.2s ease-in-out .6s infinite}
+.bb-p{position:fixed;z-index:34;pointer-events:none;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;opacity:.85;animation:bbp .7s ease-out forwards;filter:blur(.4px)}
+@keyframes bbp{0%{transform:translateY(0) scale(1);opacity:.85}100%{transform:translateY(-26px) scale(.1);opacity:0}}
 .mas-b{position:relative;max-width:270px;background:var(--card2);border:2px solid var(--accent);border-radius:16px;padding:11px 13px;box-shadow:0 8px 24px #000a;font-size:14px;line-height:1.5}
 .mas-b::after{content:"";position:absolute;right:38px;bottom:-9px;width:14px;height:14px;background:var(--card2);border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg)}
 .mas-t small{color:var(--muted)}
@@ -723,12 +733,6 @@ function mFace(cx,cy){ /* 차분한 점 눈 + 잔잔한 미소 */
 function mSmile(H,cx,cy){H.px(cx-1,cy,INK);H.px(cx,cy+1,INK);H.px(cx+1,cy,INK)}
 var PK=["#fbcfe8","#f472b6","#c026d3"],PKV=["#fbcfe8","#f472b6","#8b5cf6"],VI=["#ddd6fe","#a78bfa","#6d28d9"],LV=["#f5f3ff","#c4b5fd","#8b5cf6"],DP=["#f9a8d4","#be185d","#831843"];
 var SP={
- /* 불불이: 핑크→보라로 타오르는 불꽃 */
- bulbul:function(){return pxSprite(function(H){
-   H.poly([[6,8],[2.5,13.5],[7.5,13.5]],PKV);H.poly([[18,8],[21.5,13.5],[16.5,13.5]],PKV);
-   H.poly([[12,0.5],[14,5],[17,8.5],[19.8,12.5],[20.2,16.5],[18.2,20.5],[14.5,22.6],[9.5,22.6],[5.8,20.5],[3.8,16.5],[4.2,12.5],[7,8.5],[10,5]],PKV);
-   H.ell(12,19.2,3.9,2.6,["#fff1f7","#fbcfe8","#f9a8d4"]);mSmile(H,12,16.5);
-  },mFace(12,13.5),[21,3])},
  /* 코인이: 로컬 코인 */
  coini:function(){return pxSprite(function(H){
    H.rect(6,20,4,2,"#a855f7");H.rect(14,20,4,2,"#a855f7");
@@ -803,7 +807,7 @@ var MASC=[
   lines:["내 배에 새긴 KS가 자랑이에요, 헥!","광장은 내가 지키고 있어요, 헥!","여섯 개의 모서리가 반짝여요, 헥!"]}
 ];
 function mascotOf(id){return MASC.find(function(x){return x.id===id})}
-function mascotSVG(m){return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">'+SP[m.sp](m)+'</svg>'}
+function mascotSVG(m){if(SPF[m.sp])return SPF[m.sp]();return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">'+SP[m.sp](m)+'</svg>'}
 function masTone(m,t){return t+" "+m.cp}
 function masTopics(){return [
  {k:"코인",t:"로컬 코인은 KS STUDIO 광장 안에서만 쓰는 코인이에요. 가입하면 "+START_COINS+"개를 주고, 코인 이벤트와 채굴장에서 더 모을 수 있어요."},
@@ -813,6 +817,77 @@ function masTopics(){return [
  {k:"오리지널",t:"ORIGINALS는 KS STUDIO가 직접 만든 공식 게임이에요. 카드를 누르면 설명이 나오고, 플레이 버튼으로 새 창에서 열려요."},
  {k:"내 계정",t:"왼쪽 아래 내 이름 버튼에서 이름과 비밀번호를 바꾸고, 로그아웃이나 계정 삭제를 할 수 있어요. 마스코트도 거기서 다시 고를 수 있어요."}
 ]}
+
+/* ===== 불불이: 하늘·보라·핑크 그라데이션 불꽃. 움직이면 뒤 불꽃이 따라와요 ===== */
+var bbN=0;
+function bbSVG(){
+  var u="bb"+(++bbN);
+  return '<svg viewBox="-10 -16 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+  '<defs><linearGradient id="'+u+'g" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="112"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".3" stop-color="#a78bfa"/><stop offset=".68" stop-color="#d28bf5"/><stop offset="1" stop-color="#f472b6"/></linearGradient>'+
+  '<linearGradient id="'+u+'t" gradientUnits="userSpaceOnUse" x1="0" y1="-4" x2="0" y2="72"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>'+
+  '<radialGradient id="'+u+'b"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+
+  '<ellipse cx="60" cy="116" rx="30" ry="4" fill="#000" opacity=".25"/>'+
+  '<g class="bbT" opacity=".9"><g fill="url(#'+u+'t)">'+
+   '<path class="bbW w2" d="M52 72C30 62 28 40 36 10C48 32 62 52 52 72Z"/>'+
+   '<path class="bbW w3" d="M68 72C90 62 92 40 84 10C72 32 58 52 68 72Z"/>'+
+   '<path class="bbW w1" d="M60 74C42 58 50 30 60 -4C70 30 78 58 60 74Z"/></g></g>'+
+  '<g class="bbTuft" fill="url(#'+u+'g)" stroke="#3b2478" stroke-width="3" stroke-linejoin="round">'+
+   '<path class="bbW w2" d="M30 60C12 58 10 42 16 30C25 40 33 46 36 56Z"/><path class="bbW w3" d="M90 60C108 58 110 42 104 30C95 40 87 46 84 56Z"/></g>'+
+  '<path d="M60 10C66 28 94 38 97 70C100 94 82 112 60 112C38 112 20 94 23 70C26 38 54 28 60 10Z" fill="url(#'+u+'g)" stroke="#3b2478" stroke-width="3.5" stroke-linejoin="round"/>'+
+  '<ellipse cx="60" cy="94" rx="24" ry="14" fill="url(#'+u+'b)"/>'+
+  '<ellipse cx="41" cy="52" rx="5" ry="11" fill="#fff" opacity=".4" transform="rotate(24 41 52)"/>'+
+  '<g stroke="#2b1d4f" stroke-width="4" stroke-linecap="round" fill="none">'+
+   '<g class="eyes bbEn" stroke="none"><ellipse cx="46" cy="70" rx="6.5" ry="8.5" fill="#2b1d4f"/><ellipse cx="74" cy="70" rx="6.5" ry="8.5" fill="#2b1d4f"/><circle cx="48.4" cy="66.5" r="2.5" fill="#fff"/><circle cx="76.4" cy="66.5" r="2.5" fill="#fff"/></g>'+
+   '<g class="bbEh"><path d="M39 73Q46 60 53 73"/><path d="M67 73Q74 60 81 73"/></g>'+
+   '<g class="bbEs"><path d="M39 69Q46 76 53 69"/><path d="M67 69Q74 76 81 69"/></g>'+
+   '<path class="bbMn" d="M52 85Q60 93 68 85"/></g>'+
+  '<g class="bbMh"><path d="M50 82Q60 104 70 82Z" fill="#2b1d4f" stroke="#2b1d4f" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="93" rx="5.5" ry="3.4" fill="#fb7185"/></g>'+
+  '<ellipse cx="34" cy="84" rx="7" ry="4.5" fill="#fb7185" opacity=".5"/><ellipse cx="86" cy="84" rx="7" ry="4.5" fill="#fb7185" opacity=".5"/>'+
+  '</svg>';
+}
+var SPF={bulbul:bbSVG};
+var bb={x:0,y:0,vx:0,vy:0,dx:0,dy:-1,px:null,py:null,lm:0,t:0,sp:0,raf:0,hold:0,smileT:0,idleT:0};
+function bbFollowOn(){try{return localStorage.getItem("ks_bb_follow")!=="0"}catch(e){return true}}
+function bbFace(c,ms){var b=$("masBody");if(!b)return;b.classList.remove("sleep");b.classList.add(c);clearTimeout(bbFace["t"+c]);bbFace["t"+c]=setTimeout(function(){b.classList.remove(c)},ms)}
+function bbTrail(cx,cy,sz){
+  var s=document.createElement("i");s.className="bb-p";var w=sz*(.7+Math.random()*.6);
+  s.style.cssText="left:"+(cx-w/2+(Math.random()-.5)*10)+"px;top:"+(cy-w/2+(Math.random()-.5)*10)+"px;width:"+w+"px;height:"+w*1.25+"px;background:radial-gradient(circle at 50% 70%,"+["#f9a8d4","#c4b5fd","#a5e0fd"][Math.floor(Math.random()*3)]+",#a78bfa 60%,#7dd3fc)";
+  document.body.appendChild(s);setTimeout(function(){s.remove()},700);
+}
+function bbRun(t){
+  var el=$("mascot"),body=$("masBody");
+  if(!el||el.hidden||masState.id!=="bulbul"){bb.raf=0;if(el)el.style.transform="";if(body)body.style.transform="";return}
+  var dt=Math.min(.05,(t-bb.t)/1000||.016);bb.t=t;
+  var r=body.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,hx=cx-bb.x,hy=cy-bb.y,now=Date.now();
+  var open=!$("masBubble").hidden,active=bbFollowOn()&&bb.px!==null&&now-bb.lm<5000&&!open&&!bb.hold;
+  var tx=0,ty=0;
+  if(active){
+    var m=r.width/2+6,gx=Math.max(m,Math.min(innerWidth-m,bb.px+r.width*.72)),gy=Math.max(m+4,Math.min(innerHeight-m,bb.py+r.height*.72));
+    tx=gx-hx;ty=gy-hy;
+  }
+  if(open){tx=bb.x;ty=bb.y}
+  var ax=(tx-bb.x)*16-bb.vx*6.5,ay=(ty-bb.y)*16-bb.vy*6.5;
+  bb.vx+=ax*dt;bb.vy+=ay*dt;bb.x+=bb.vx*dt;bb.y+=bb.vy*dt;
+  var sp=Math.hypot(bb.vx,bb.vy);bb.sp=sp;
+  /* 뒤 불꽃: 가는 방향의 반대쪽으로 길게 */
+  var tdx=0,tdy=-1;if(sp>40){tdx=-bb.vx/sp;tdy=-bb.vy/sp}
+  bb.dx+=(tdx-bb.dx)*Math.min(1,dt*9);bb.dy+=(tdy-bb.dy)*Math.min(1,dt*9);
+  var th=Math.atan2(bb.dx,-bb.dy)*180/Math.PI,len=1+Math.min(1.5,sp/260);
+  var T=body.querySelector(".bbT");if(T)T.setAttribute("transform","translate(60 72) rotate("+th.toFixed(1)+") scale("+(1+Math.min(.25,sp/1400)).toFixed(2)+" "+len.toFixed(2)+") translate(-60 -72)");
+  el.style.transform="translate("+bb.x.toFixed(1)+"px,"+bb.y.toFixed(1)+"px)";
+  body.style.transform="rotate("+Math.max(-16,Math.min(16,bb.vx/30)).toFixed(1)+"deg)";
+  body.classList.toggle("mv",sp>90);
+  if(sp>110&&now-(bb.tr||0)>38){bb.tr=now;bbTrail(cx+bb.dx*30,cy+bb.dy*30,Math.min(30,14+sp/30))}
+  if(sp<20&&!active&&!open&&Math.abs(bb.x)<2&&Math.abs(bb.y)<2){bb.idleT=bb.idleT||now;if(now-bb.idleT>25000)body.classList.add("sleep")}else{bb.idleT=0;if(sp>60)body.classList.remove("sleep")}
+  bb.raf=requestAnimationFrame(bbRun);
+}
+function bbSync(){
+  if(masState.id==="bulbul"&&!bb.raf&&!matchMedia("(prefers-reduced-motion: reduce)").matches){bb.t=performance.now();bb.raf=requestAnimationFrame(bbRun)}
+  clearInterval(bb.smileT);
+  if(masState.id==="bulbul")bb.smileT=setInterval(function(){if($("masBubble").hidden&&!$("masBody").classList.contains("sleep"))bbFace("happy",1500)},11000);
+  else{var e=$("mascot");if(e)e.style.transform="";var b=$("masBody");if(b)b.style.transform=""}
+}
+addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;bb.px=e.clientX;bb.py=e.clientY;bb.lm=Date.now();bb.hold=0});
 var masState={id:"",t:0};
 function masHidden(){try{return localStorage.getItem("ks_mas_hide")==="1"}catch(e){return false}}
 function masSay(html,btns,ms){
@@ -820,11 +895,11 @@ function masSay(html,btns,ms){
   b.innerHTML='<div class="mas-t">'+html+'</div>'+(btns?'<div class="mas-btns">'+btns.map(function(x){return '<button data-ma="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>':"");
   b.hidden=false;if(ms)masSay.t=setTimeout(function(){b.hidden=true},ms);
 }
-function masMenu(){var m=mascotOf(myWallet().mascot);if(!m)return;masSay(esc(m.hi),[["guide","📘 알려줘"],["play","🎈 놀자"],["chat","💬 한마디"],["change","🔄 바꾸기"],["hide","🙈 숨기기"]])}
+function masMenu(){var m=mascotOf(myWallet().mascot);if(!m)return;masSay(esc(m.hi),[["guide","📘 알려줘"],["play","🎈 놀자"],["chat","💬 한마디"]].concat(m.id==="bulbul"?[["follow","🔥 따라오기 "+(bbFollowOn()?"끄기":"켜기")]]:[]).concat([["change","🔄 바꾸기"],["hide","🙈 숨기기"]]))}
 function masFx(emoji,n){
   var host=$("mascot");for(var i=0;i<(n||3);i++){var s=document.createElement("span");s.className="mas-fl";s.textContent=emoji;s.style.right=(14+Math.random()*60)+"px";s.style.animationDelay=(i*0.12)+"s";host.appendChild(s);(function(x){setTimeout(function(){x.remove()},1500)})(s)}
 }
-function masAnim(c){var b=$("masBody");b.classList.remove("jump","wig","eat");void b.offsetWidth;b.classList.add(c);setTimeout(function(){b.classList.remove(c)},900)}
+function masAnim(c){var b=$("masBody");if(c==="eat")bbFace("nom",900);else bbFace("happy",1600);b.classList.remove("jump","wig","eat");void b.offsetWidth;b.classList.add(c);setTimeout(function(){b.classList.remove(c)},900)}
 var masPend=0;
 function masLove(n){
   var w=myWallet(),before=Math.floor(((w.mlove||0)+masPend)/10);masPend+=n;
@@ -837,6 +912,7 @@ function masAct(a){
   var w=myWallet(),m=mascotOf(w.mascot);if(!m)return;
   if(a==="menu")return masMenu();
   if(a==="hide"){try{localStorage.setItem("ks_mas_hide","1")}catch(e){}drawMascot();return toast("마스코트를 숨겼어요. 내 이름 버튼에서 다시 불러요")}
+  if(a==="follow"){var on=!bbFollowOn();try{localStorage.setItem("ks_bb_follow",on?"1":"0")}catch(e){}bb.hold=0;bbFace("happy",1200);return masSay(on?"이제 따라다닐게요! 마우스를 움직여 봐요 🔥":"여기서 얌전히 있을게요",[["menu","← 뒤로"]])}
   if(a==="change")return pickMascot();
   if(a==="guide")return masSay("뭐가 궁금해요?",masTopics().map(function(x,i){return ["t"+i,x.k]}).concat([["menu","← 뒤로"]]));
   if(a.charAt(0)==="t"&&!isNaN(a.slice(1))){var tp=masTopics()[+a.slice(1)];return masSay(esc(masTone(m,tp.t)),[["guide","← 다른 것도"],["menu","처음으로"]])}
@@ -873,10 +949,10 @@ function drawMascot(){
   if(!m){el.hidden=true;if(!S.masAsked){S.masAsked=true;var tries=0,tk=function(){if(!S.uid||mascotOf(myWallet().mascot)||++tries>60)return;if($("dlg").classList.contains("show"))return setTimeout(tk,1000);pickMascot()};setTimeout(tk,900)}return}
   if(masHidden()){el.hidden=true;return}
   el.hidden=false;
-  if(masState.id!==m.id){masState.id=m.id;$("masBody").innerHTML=mascotSVG(m);$("masBody").title=m.name;masSay(esc(masTone(m,m.hi.replace(/[,，]?\s*[^,，\s]+[~!…]*$/,""))),null,5500)}
+  if(masState.id!==m.id){masState.id=m.id;$("masBody").innerHTML=mascotSVG(m);$("masBody").title=m.name;masSay(esc(masTone(m,m.hi.replace(/[,，]?\s*[^,，\s]+[~!…]*$/,""))),null,5500);bbSync()}
 }
 function masInit(){
-  $("masBody").onclick=function(){var b=$("masBubble");if(!b.hidden){b.hidden=true;return}masAnim("jump");masMenu()};
+  $("masBody").onclick=function(){bb.hold=1;var b=$("masBubble");if(!b.hidden){b.hidden=true;return}masAnim("jump");masMenu()};
   $("masBubble").onclick=function(e){var x=e.target.closest&&e.target.closest("[data-ma]");if(x)masAct(x.dataset.ma)};
 }
 masInit();
