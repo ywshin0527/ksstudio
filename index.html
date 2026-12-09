@@ -115,6 +115,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 @keyframes maswig{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg) translateY(-8px)}35%{transform:rotate(12deg) translateY(-2px)}55%{transform:rotate(-10deg) translateY(-8px)}75%{transform:rotate(10deg)}}
 @keyframes maseat{0%,100%{transform:scale(1)}20%{transform:scale(1.1,.9)}40%{transform:scale(.92,1.08)}60%{transform:scale(1.08,.92)}80%{transform:scale(.97,1.03)}}
 
+.cnShine{animation:cnsh 3.6s ease-in-out infinite}@keyframes cnsh{0%,55%{transform:translateX(-10px) rotate(20deg)}100%{transform:translateX(190px) rotate(20deg)}}
 .bbEh,.bbEs,.bbMh,.bbMo{display:none}
 .mas-body.sleep .bbEn{display:none}.mas-body.sleep .bbEs{display:inline}
 .mas-body.happy .bbMn,.mas-body.nom .bbMn,.mc:hover .bbMn{display:none}.mas-body.happy .bbMh,.mc:hover .bbMh{display:inline}.mas-body.nom .bbMh{display:none}.mas-body.nom .bbMo{display:inline}
@@ -733,13 +734,6 @@ function mFace(cx,cy){ /* 차분한 점 눈 + 잔잔한 미소 */
 function mSmile(H,cx,cy){H.px(cx-1,cy,INK);H.px(cx,cy+1,INK);H.px(cx+1,cy,INK)}
 var PK=["#fbcfe8","#f472b6","#c026d3"],PKV=["#fbcfe8","#f472b6","#8b5cf6"],VI=["#ddd6fe","#a78bfa","#6d28d9"],LV=["#f5f3ff","#c4b5fd","#8b5cf6"],DP=["#f9a8d4","#be185d","#831843"];
 var SP={
- /* 코인이: 로컬 코인 */
- coini:function(){return pxSprite(function(H){
-   H.rect(6,20,4,2,"#a855f7");H.rect(14,20,4,2,"#a855f7");
-   H.ell(12,12,9.5,9.5,["#fdf2f8","#f0abfc","#a855f7"]);
-   for(var y=0;y<24;y++)for(var x=0;x<24;x++){var dx=(x+.5-12)/9.5,dy=(y+.5-12)/9.5,d=Math.sqrt(dx*dx+dy*dy);if(d>.7&&d<.8)H.px(x,y,"#c084fc")}
-   H.px(12,5,"#fbbf24");H.px(11,6,"#fbbf24");H.px(13,6,"#fbbf24");H.px(12,6,"#fffbe6");mSmile(H,12,15);
-  },mFace(12,11),[21,3])},
  /* 돌돌이: 채굴장 광부 */
  doldol:function(){return pxSprite(function(H){
    H.ell(12,16.5,8.5,6,VI);
@@ -845,7 +839,31 @@ function bbSVG(){
   '<ellipse cx="34" cy="84" rx="7" ry="4.5" fill="#fb7185" opacity=".22"/><ellipse cx="86" cy="84" rx="7" ry="4.5" fill="#fb7185" opacity=".22"/>'+
   '</svg>';
 }
-var SPF={bulbul:bbSVG};
+
+/* ===== 코인이: 사이트의 로컬 코인(금색 ✦)이 살아난 모습 ===== */
+function coinSVG(){
+  var u="cn"+(++bbN);
+  return '<svg viewBox="-10 -16 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+  '<defs><linearGradient id="'+u+'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#ffcc4d"/><stop offset="1" stop-color="#e8890c"/></linearGradient>'+
+  '<linearGradient id="'+u+'d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffb52e"/></linearGradient>'+
+  '<clipPath id="'+u+'c"><circle cx="60" cy="60" r="47"/></clipPath></defs>'+
+  '<ellipse cx="60" cy="116" rx="30" ry="4" fill="#000" opacity=".25"/>'+
+  '<rect x="34" y="100" width="18" height="12" rx="5" fill="#e8890c" stroke="#7a4a08" stroke-width="3"/><rect x="68" y="100" width="18" height="12" rx="5" fill="#e8890c" stroke="#7a4a08" stroke-width="3"/>'+
+  '<circle cx="60" cy="60" r="47" fill="url(#'+u+'r)" stroke="#7a4a08" stroke-width="3.5"/>'+
+  '<circle cx="60" cy="60" r="38" fill="url(#'+u+'d)" stroke="#d9890a" stroke-width="2.5"/>'+
+  '<g stroke="#e8a21c" stroke-width="2" stroke-linecap="round" opacity=".8">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){var a=i*Math.PI/6,x1=60+Math.sin(a)*42.5,y1=60-Math.cos(a)*42.5,x2=60+Math.sin(a)*45,y2=60-Math.cos(a)*45;return '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'"/>'}).join("")+'</g>'+
+  '<path d="M60 17l3.2 7.6 7.6 3.2-7.6 3.2L60 38.6l-3.2-7.6-7.6-3.2 7.6-3.2z" fill="#fffbe6" stroke="#e8890c" stroke-width="1.5" stroke-linejoin="round"/>'+
+  '<g clip-path="url(#'+u+'c)"><rect class="cnShine" x="-30" y="-10" width="16" height="140" fill="#fff" opacity=".5" transform="rotate(20 60 60)"/></g>'+
+  '<g stroke="#3b2410" stroke-width="4" stroke-linecap="round" fill="none">'+
+   '<g class="eyes bbEn" stroke="none"><path d="M38.5 58.5Q47 54.5 53.5 61V68Q53.5 74 46 74Q38.5 74 38.5 68Z" fill="#3b2410"/><path d="M81.5 58.5Q73 54.5 66.5 61V68Q66.5 74 74 74Q81.5 74 81.5 68Z" fill="#3b2410"/><circle cx="48.6" cy="64" r="2.6" fill="#fff"/><circle cx="76.6" cy="64" r="2.6" fill="#fff"/><circle cx="44" cy="69.5" r="1.2" fill="#fff" opacity=".8"/><circle cx="72" cy="69.5" r="1.2" fill="#fff" opacity=".8"/></g>'+
+   '<g class="bbEs"><path d="M39 63Q46 70 53 63"/><path d="M67 63Q74 70 81 63"/></g>'+
+   '<path class="bbMn" d="M54 80.5Q60 82.5 67 78.5" stroke-width="3.4"/></g>'+
+  '<g class="bbMh"><path d="M52 79Q60 87 69 77" fill="none" stroke="#3b2410" stroke-width="3.6" stroke-linecap="round"/><path d="M62.5 82.6L65 85.6L66.8 81.2Z" fill="#fff" stroke="#3b2410" stroke-width="1.2" stroke-linejoin="round"/></g>'+
+  '<g class="bbMo"><ellipse cx="60" cy="83" rx="4.4" ry="4.8" fill="#3b2410"/><ellipse cx="60" cy="85.6" rx="2.6" ry="1.8" fill="#fb7185"/></g>'+
+  '<ellipse cx="34" cy="78" rx="7" ry="4.5" fill="#fb7185" opacity=".3"/><ellipse cx="86" cy="78" rx="7" ry="4.5" fill="#fb7185" opacity=".3"/>'+
+  '</svg>';
+}
+var SPF={bulbul:bbSVG,coini:coinSVG};
 var bb={x:0,y:0,vx:0,vy:0,dx:0,dy:-1,px:null,py:null,lm:0,t:0,sp:0,raf:0,hold:0,smileT:0,idleT:0};
 function bbFollowOn(){try{return localStorage.getItem("ks_bb_follow")!=="0"}catch(e){return true}}
 function bbFace(c,ms){var b=$("masBody");if(!b)return;b.classList.remove("sleep");b.classList.add(c);clearTimeout(bbFace["t"+c]);bbFace["t"+c]=setTimeout(function(){b.classList.remove(c)},ms)}
