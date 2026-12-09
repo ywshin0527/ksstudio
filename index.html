@@ -131,6 +131,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .mas-b{position:relative;max-width:270px;background:var(--card2);border:2px solid var(--accent);border-radius:16px;padding:11px 13px;box-shadow:0 8px 24px #000a;font-size:14px;line-height:1.5}
 .mas-b::after{content:"";position:absolute;right:38px;bottom:-9px;width:14px;height:14px;background:var(--card2);border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg)}
 .mas-t small{color:var(--muted)}
+.mas-q{display:flex;gap:6px;margin-top:9px}.mas-q input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px}.mas-q input:focus{outline:0;border-color:var(--accent)}.mas-q button{background:var(--accent);color:#1b1040;border:0;border-radius:999px;padding:0 12px;font-weight:900}
 .mas-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .mas-btns button{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
 .mas-btns button:hover{border-color:var(--accent);background:var(--card)}
@@ -939,8 +940,65 @@ function masId(){var w=myWallet();if(w.mascot)return w.mascot;try{return localSt
 function masHidden(){try{return localStorage.getItem("ks_mas_hide")==="1"}catch(e){return false}}
 function masSay(html,btns,ms){
   var b=$("masBubble");clearTimeout(masSay.t);
-  b.innerHTML='<div class="mas-t">'+html+'</div>'+(btns?'<div class="mas-btns">'+btns.map(function(x){return '<button data-ma="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>':"");
+  b.innerHTML='<div class="mas-t">'+html+'</div>'+(btns?'<div class="mas-btns">'+btns.map(function(x){return '<button data-ma="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>':"")+
+    (ms?"":'<form class="mas-q" autocomplete="off"><input id="masQ" maxlength="60" placeholder="궁금한 것·명령을 적어 보세요"><button aria-label="보내기">↵</button></form>');
   b.hidden=false;if(ms)masSay.t=setTimeout(function(){b.hidden=true},ms);
+}
+
+/* ───────── 마스코트에게 묻고 시키기 (사이트 안 검색 + 명령) ───────── */
+var GAME_ALIAS={shotter:["샷터","슈터","fps","총"],prophecy:["예언","금지된","프로페시","귀신","유령"],catwar:["고양이","캣워","냥","전쟁"],island:["섬","하늘","스카이","서준","모험"]};
+function masFind(q){
+  q=q.toLowerCase();var out=[];
+  S.games.forEach(function(g){
+    var hay=(g.name+" "+(g.sub||"")+" "+(g.descr||"")+" "+(g.ownerName||"")).toLowerCase(),al=GAME_ALIAS[g.id]||[],sc=0;
+    q.split(/\s+/).filter(function(w){return w.length>1}).forEach(function(w){if(hay.indexOf(w)>=0)sc+=2});
+    al.forEach(function(a){if(q.indexOf(a)>=0)sc+=3});
+    if(g.name.toLowerCase().length>2&&q.indexOf(g.name.toLowerCase())>=0)sc+=6;
+    if(sc)out.push([sc,g])});
+  return out.sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]});
+}
+function masGo(hash){location.hash=hash;if(hash==="#home")window.scrollTo(0,0)}
+function masAsk(raw){
+  var w=myWallet(),m=mascotOf(masId());if(!m)return;
+  var q=raw.trim().toLowerCase();if(!q)return;
+  var say=function(t,btns){masSay(esc(masTone(m,t)),(btns||[]).concat([["menu","← 처음으로"]]));var i=$("masQ");if(i)i.focus()};
+  var has=function(re){return re.test(q)};
+  var verb=has(/(가줘|가자|가봐|가 줘|이동|데려|열어|보여|켜줘|틀어|해줘|하자|하고 ?싶|플레이|들어가|시작)/);
+  /* 마스코트 명령 */
+  if(has(/(춤|댄스)/))return masAct("dance");
+  if(has(/(쓰다듬|쓰담|예뻐)/))return masAct("pet");
+  if(has(/(간식|밥|먹어|배고)/))return masAct("feed");
+  if(has(/(웃어|웃음)/)){bbFace("happy",2000);masAnim("jump");return say("헤헷, 이렇게요?")}
+  if(has(/(점프|뛰어)/)){masAnim("jump");return say("폴짝!")}
+  if(has(/(바꿔|변경|다른 ?친구)/)&&has(/(마스코트|친구|캐릭)/))return pickMascot();
+  if(has(/(숨어|숨겨|사라져|안 ?보이게)/))return masAct("hide");
+  if(has(/(따라오지|따라 ?오지|따라다니지|그만 ?따라|따라오기 ?(꺼|끄))/)){try{localStorage.setItem("ks_bb_follow","0")}catch(e){}return say(m.id==="bulbul"?"알겠어요, 여기서 얌전히 있을게요":"저는 원래 가만히 있어요")}
+  if(has(/(따라와|따라오기 ?(켜|켜줘)|따라다녀)/)){try{localStorage.setItem("ks_bb_follow","1")}catch(e){}bb.hold=0;return say(m.id==="bulbul"?"좋아요! 마우스를 움직여 봐요":"저는 불불이만 따라다닐 수 있어요")}
+  /* 이동 */
+  var nav=[["#home",/(홈|메인|처음 ?화면)/],["#official",/(오리지널|공식)/],["#games",/(플레이어|친구들 ?게임|유저)/],["#community",/(소식|이야기|커뮤니티|공지|글|이벤트)/],["#mine",/(채굴장)/]];
+  if(verb)for(var i=0;i<nav.length;i++)if(has(nav[i][1])&&!has(/(카트|레이스)/)){masGo(nav[i][0]);return say("데려왔어요")}
+  /* 카트 */
+  if(has(/(카트|레이스)/)&&(verb||has(/(해줘|하자)/))){var k=document.querySelector("[data-kart]");if(k){masGo("#mine");setTimeout(function(){k.click()},200);return say("카트 레이스 열게요! 3등 안에 들면 +10")}}
+  /* 내 정보 */
+  if(has(/(내 ?코인|잔액|코인 ?(얼마|몇)|돈 ?(얼마|몇))/))return say("지금 로컬 코인이 "+w.coins+"개 있어요")
+  if(has(/(내 ?등급|광부 ?등급|채굴 ?(횟수|기록)|연속)/)){var mn=w.mined||0,T=TIERS[tierOf(mn)];return say("지금은 "+T.i+" "+T.n+" 등급이고 누적 채굴 "+mn+"번, 연속 "+(w.streak||0)+"일이에요")}
+  if(has(/(순위|랭킹|인기)/)){var top=S.games.filter(function(g){return !g.official}).sort(function(a,b){return score(b)-score(a)}).slice(0,3);
+    if(!top.length)return say("아직 플레이어 게임이 없어요. 첫 번째로 올려 볼래요?");
+    return say("플레이어 게임 인기 순위예요",top.map(function(g,j){return ["g:"+g.id,(j+1)+"위 "+g.name]}))}
+  if(has(/^(안녕|하이|ㅎㅇ|hello|hi)/))return say(m.hi.replace(/[,，]?\s*[^,，\s]+[~!…]*$/,""));
+  /* 사이트 설명 */
+  var tp=[[/(코인)/,0],[/(채굴)/,1],[/(올리|업로드|등록)/,2],[/(글|댓글|소식|이벤트)/,3],[/(오리지널|공식)/,4],[/(계정|비번|비밀번호|이름 ?바꾸|탈퇴|로그아웃)/,5]];
+  var wantsExplain=has(/(뭐|뭔|무엇|어떻게|어떡|알려|설명|왜|\?|방법|궁금)/);
+  if(wantsExplain)for(var j=0;j<tp.length;j++)if(has(tp[j][0]))return masAct("t"+tp[j][1]);
+  /* 검색 */
+  var term=q.replace(/(검색|찾아|찾아줘|찾아 줘|알려줘|알려 줘|있어\??|뭐야|게임|좀|를|을|이|가|해줘|열어줘|보여줘|줘|\?)/g," ").replace(/\s+/g," ").trim();
+  var res=masFind(q).slice(0,5);
+  if(res.length){
+    if(verb&&res.length===1){masGo("#g-"+res[0].id);return say(res[0].name+" 열었어요!")}
+    return say("'"+(term||raw)+"' 관련 게임이에요",res.map(function(g){return ["g:"+g.id,(g.official?"⭐ ":"")+g.name]}))}
+  var posts=S.posts.filter(function(p){return (p.title+" "+p.body).toLowerCase().indexOf(term||q)>=0}).slice(0,3);
+  if(posts.length)return say("관련 글을 찾았어요",posts.map(function(p){return ["p:"+p.id,"📝 "+p.title.slice(0,18)]}));
+  return say("잘 모르겠어요. 이렇게 물어봐 주세요! 예) “카트 열어줘”, “SHOTTER 찾아줘”, “내 코인”, “채굴장 가줘”, “코인이 뭐야?”",[["guide","📘 설명 보기"]]);
 }
 function masMenu(){var m=mascotOf(masId());if(!m)return;masSay(esc(m.hi),[["guide","📘 알려줘"],["play","🎈 놀자"],["chat","💬 한마디"]].concat(m.id==="bulbul"?[["follow","🔥 따라오기 "+(bbFollowOn()?"끄기":"켜기")]]:[]).concat([["change","🔄 바꾸기"],["hide","🙈 숨기기"]]))}
 function masFx(emoji,n){
@@ -957,6 +1015,8 @@ function masFlush(){var n=masPend;masPend=0;(async function(){try{while(n>0){var
 function masPlayMenu(m){var l=(myWallet().mlove||0)+masPend;masSay("뭐 하고 놀까요? <small>💗 친밀도 Lv."+(1+Math.floor(l/10))+" · "+l+"</small>",[["pet","🤚 쓰다듬기"],["feed","🍽 간식 "+m.snack],["dance","💃 춤추기"],["menu","← 뒤로"]])}
 function masAct(a){
   var w=myWallet(),m=mascotOf(masId());if(!m)return;
+  if(a.indexOf("g:")===0){var gg=gameById(a.slice(2));if(gg){masGo("#g-"+gg.id);return masSay(esc(masTone(m,gg.name+" 열었어요")),[["menu","← 처음으로"]],3500)}return}
+  if(a.indexOf("p:")===0){S.openPost=a.slice(2);masGo("#community");drawCommunity();return masSay(esc(masTone(m,"글을 열어 뒀어요")),[["menu","← 처음으로"]],3500)}
   if(a==="menu")return masMenu();
   if(a==="hide"){try{localStorage.setItem("ks_mas_hide","1")}catch(e){}drawMascot();return toast("마스코트를 숨겼어요. 내 이름 버튼에서 다시 불러요")}
   if(a==="follow"){var on=!bbFollowOn();try{localStorage.setItem("ks_bb_follow",on?"1":"0")}catch(e){}bb.hold=0;bbFace("happy",1200);return masSay(on?"이제 따라다닐게요! 마우스를 움직여 봐요 🔥":"여기서 얌전히 있을게요",[["menu","← 뒤로"]])}
@@ -1002,6 +1062,7 @@ function drawMascot(){
 function masInit(){
   $("masPick").onclick=function(){if(masId()){try{localStorage.removeItem("ks_mas_hide")}catch(e){}drawMascot()}else pickMascot()};
   $("masBody").onclick=function(){bb.hold=1;var b=$("masBubble");if(!b.hidden){b.hidden=true;return}masAnim("jump");masMenu()};
+  $("masBubble").addEventListener("submit",function(e){e.preventDefault();var i=$("masQ");if(i){var v=i.value;i.value="";masAsk(v)}});
   $("masBubble").onclick=function(e){var x=e.target.closest&&e.target.closest("[data-ma]");if(x)masAct(x.dataset.ma)};
 }
 masInit();
