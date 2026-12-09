@@ -128,6 +128,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .drip{animation:drip 2.6s ease-in infinite}@keyframes drip{0%{transform:translateY(-6px);opacity:0}20%{opacity:1}100%{transform:translateY(4px);opacity:0}}
 .hwing{transform-box:view-box;transform-origin:60px 64px;animation:hwing 2.6s ease-in-out infinite alternate}@keyframes hwing{from{transform:scale(.97)}to{transform:scale(1.04)}}
 .hbob{animation:hbob 2.2s ease-in-out infinite alternate}.h2{animation-delay:-1.1s}@keyframes hbob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.pick{transform-box:view-box;transform-origin:96px 70px;animation:pick 1.8s ease-in-out infinite alternate}@keyframes pick{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 .zap{animation:zap 1.4s steps(1) infinite}@keyframes zap{0%,70%{opacity:1}75%{opacity:.3}80%{opacity:1}90%{opacity:.4}}
 .tw{transform-box:fill-box;transform-origin:center;animation:tw 1.6s ease-in-out infinite alternate}.tw2{animation-delay:-.8s}@keyframes tw{from{transform:scale(.5);opacity:.5}to{transform:scale(1.1);opacity:1}}
 .slimeB{transform-box:fill-box;transform-origin:50% 100%;animation:slime 2.4s ease-in-out infinite}@keyframes slime{0%,100%{transform:scale(1,1)}50%{transform:scale(1.05,.94)}}
@@ -738,32 +739,60 @@ function mfSVG(dy,blush){
 function mWrap(inner,defs){return '<svg viewBox="-10 -16 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'+(defs||"")+'</defs><ellipse cx="60" cy="116" rx="30" ry="4" fill="#000" opacity=".25"/>'+inner+'</svg>'}
 function mGrad(id,stops,x2,y2){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(x2||0)+'" y2="'+(y2||1)+'">'+stops.map(function(s,i){return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>'}).join("")+'</linearGradient>'}
 var ST="#3b2478";
-/* 돌돌이: 광석 몸 + 헬멧 */
+/* 돌돌이: 광석 몸에 광부 헬멧, 곡괭이 */
 function doldolSVG(){
   var u="dd"+(++bbN);
+  var cr=function(x,y,s,rot,g){return '<g transform="translate('+x+' '+y+') rotate('+rot+') scale('+s+')"><path d="M0 -16L9 -6L6 12L-6 12L-9 -6Z" fill="url(#'+u+g+')" stroke="'+ST+'" stroke-width="'+(2.6/s).toFixed(1)+'" stroke-linejoin="round"/><path d="M-3 -10L1 -4L-1 6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="'+(2/s).toFixed(1)+'" stroke-linecap="round"/></g>'};
   return mWrap(
-   '<path d="M14 80Q10 50 36 40Q60 32 84 40Q110 50 106 80Q104 104 82 108H38Q16 104 14 80Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
-   '<path d="M36 40L46 56L18 62ZM84 40L76 56L102 62Z" fill="#fff" opacity=".14"/>'+
-   '<ellipse cx="34" cy="62" rx="5" ry="9" fill="#fff" opacity=".35" transform="rotate(24 34 62)"/>'+
-   '<path class="dtw" d="M92 84L106 76L110 90L98 98Z" fill="url(#'+u+'k)" stroke="'+ST+'" stroke-width="2.5" stroke-linejoin="round"/>'+
-   '<path d="M14 96L20 84L28 96L22 104Z" fill="url(#'+u+'k)" stroke="'+ST+'" stroke-width="2.5" stroke-linejoin="round"/>'+
-   '<path d="M32 44Q32 16 60 14Q88 16 88 44Z" fill="url(#'+u+'h)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
-   '<rect x="24" y="40" width="72" height="9" rx="4.5" fill="#f9a8d4" stroke="'+ST+'" stroke-width="3"/>'+
-   '<circle cx="60" cy="27" r="7.5" fill="#e0f2fe" stroke="'+ST+'" stroke-width="3"/><circle class="dlamp" cx="60" cy="27" r="4" fill="#7dd3fc"/>'+
-   '<path class="dbeam" d="M54 20L46 6M60 18V2M66 20L74 6" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>'+
-   mfSVG(12),
-   mGrad(u+"g",[[0,"#c4b5fd"],[1,"#7c5cf0"]])+mGrad(u+"k",[[0,"#fbcfe8"],[1,"#f472b6"]],1,1)+mGrad(u+"h",[[0,"#f9a8d4"],[1,"#d946a8"]]));
+   /* 헤드램프 빛 */
+   '<path class="dbeam" d="M60 30L28 -14H92Z" fill="url(#'+u+'l)"/>'+
+   /* 곡괭이 */
+   '<g class="pick"><path d="M106 44L90 100" stroke="#e8c9a0" stroke-width="6" stroke-linecap="round"/><path d="M106 44L90 100" stroke="'+ST+'" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>'+
+   '<path d="M84 40Q106 28 128 44Q108 38 100 48L96 52Q92 44 84 40Z" fill="url(#'+u+'m)" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/></g>'+
+   /* 몸 */
+   '<path d="M12 82Q8 52 34 42Q60 34 86 42Q112 52 108 82Q106 106 82 110H38Q14 106 12 82Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+   '<path d="M36 42L46 58L16 66ZM84 42L76 58L104 66ZM38 110L48 92L16 94Z" fill="#fff" opacity=".13"/>'+
+   '<path d="M20 70L28 76L22 86M98 96L90 92L94 84" fill="none" stroke="'+ST+'" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'+
+   '<g fill="#fff" opacity=".5"><circle cx="30" cy="100" r="1.6"/><circle cx="96" cy="72" r="1.6"/><circle cx="24" cy="58" r="1.4"/></g>'+
+   '<ellipse cx="32" cy="64" rx="5" ry="9" fill="#fff" opacity=".35" transform="rotate(24 32 64)"/>'+
+   /* 광석 */
+   cr(100,88,.9,24,"k")+cr(16,96,.8,-28,"c")+cr(104,64,.55,40,"c")+
+   /* 팔·발 */
+   '<ellipse cx="8" cy="80" rx="7" ry="6" fill="#b9a2fa" stroke="'+ST+'" stroke-width="3"/><circle cx="96" cy="68" r="7" fill="#b9a2fa" stroke="'+ST+'" stroke-width="3"/>'+
+   '<ellipse cx="40" cy="113" rx="13" ry="6" fill="#8b6cf0" stroke="'+ST+'" stroke-width="3"/><ellipse cx="80" cy="113" rx="13" ry="6" fill="#8b6cf0" stroke="'+ST+'" stroke-width="3"/>'+
+   /* 헬멧 */
+   '<path d="M30 46Q30 14 60 12Q90 14 90 46Z" fill="url(#'+u+'h)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+   '<path d="M58 14V40M62 14V40" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M38 24Q44 16 54 15" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.4" stroke-linecap="round"/>'+
+   '<rect x="22" y="42" width="76" height="9" rx="4.5" fill="#f9a8d4" stroke="'+ST+'" stroke-width="3"/>'+
+   '<circle cx="60" cy="28" r="8" fill="#e0f2fe" stroke="'+ST+'" stroke-width="3"/><circle class="dlamp" cx="60" cy="28" r="4.4" fill="#7dd3fc"/>'+
+   mfSVG(12)+
+   '<g class="tw"><path d="M18 30l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#fffbe0"/></g><g class="tw tw2"><path d="M112 22l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fbcfe8"/></g>',
+   mGrad(u+"g",[[0,"#c9b8fc"],[1,"#7c5cf0"]])+mGrad(u+"k",[[0,"#fbcfe8"],[1,"#f472b6"]],1,1)+mGrad(u+"c",[[0,"#e0f2fe"],[1,"#7dd3fc"]],1,1)+mGrad(u+"h",[[0,"#f9a8d4"],[1,"#d946a8"]])+mGrad(u+"m",[[0,"#f5f3ff"],[1,"#a8b3d6"]],1,1)+
+   '<linearGradient id="'+u+'l" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e0f2fe" stop-opacity=".5"/><stop offset="1" stop-color="#e0f2fe" stop-opacity="0"/></linearGradient>');
 }
 /* 겜돌이: 게임패드 */
 function gamdolSVG(){
   var u="gd"+(++bbN);
+  var heart=function(x,y,c){return '<path d="M'+x+' '+(y+6)+'q-7-5-7-9a4 4 0 0 1 7-2a4 4 0 0 1 7 2q0 4-7 9z" fill="'+c+'" stroke="'+ST+'" stroke-width="1.8" stroke-linejoin="round"/>'};
   return mWrap(
+   /* 케이블 꼬리 */
+   '<path d="M62 100Q64 116 90 114Q112 112 116 98" fill="none" stroke="'+ST+'" stroke-width="7" stroke-linecap="round"/><path d="M62 100Q64 116 90 114Q112 112 116 98" fill="none" stroke="#c4b5fd" stroke-width="3.4" stroke-linecap="round"/><rect x="112" y="86" width="10" height="14" rx="2" fill="#e0f2fe" stroke="'+ST+'" stroke-width="2.6"/>'+
+   /* 몸 */
    '<path d="M30 36H90Q114 36 116 66Q118 96 100 100Q88 102 80 88H40Q32 102 20 100Q2 96 4 66Q6 36 30 36Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
    '<path d="M30 40H90Q108 40 111 62" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>'+
+   /* 범퍼 */
    '<path d="M20 44V36Q20 30 26 30H34Q40 30 40 36V44" fill="#7c5cf0" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/><path d="M80 44V36Q80 30 86 30H94Q100 30 100 36V44" fill="#7c5cf0" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/>'+
-   '<path d="M19 55h6v-6h6v6h6v6h-6v6h-6v-6h-6z" fill="#2b1d4f" opacity=".85" transform="translate(-2 4)"/>'+
-   '<g class="gbt"><circle cx="97" cy="52" r="4.6" fill="#7dd3fc" stroke="'+ST+'" stroke-width="2"/><circle cx="105" cy="62" r="4.6" fill="#f472b6" stroke="'+ST+'" stroke-width="2"/><circle cx="97" cy="72" r="4.6" fill="#fde68a" stroke="'+ST+'" stroke-width="2"/><circle cx="89" cy="62" r="4.6" fill="#a7f3d0" stroke="'+ST+'" stroke-width="2"/></g>'+
-   mfSVG(2,false).replace(/translate\(0 2\)/,"translate(0 2)"),
+   /* 십자키 */
+   '<g transform="translate(20 58)"><path d="M-5-13h10v8h8v10h-8v8h-10v-8h-8v-10h8z" fill="#3b2478" stroke="'+ST+'" stroke-width="2" stroke-linejoin="round"/><path d="M-3-9v6M-3 7v3" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/></g>'+
+   /* 버튼 */
+   '<g class="gbt"><circle cx="97" cy="50" r="4.8" fill="#7dd3fc" stroke="'+ST+'" stroke-width="2"/><circle cx="106" cy="60" r="4.8" fill="#f472b6" stroke="'+ST+'" stroke-width="2"/><circle cx="97" cy="70" r="4.8" fill="#fde68a" stroke="'+ST+'" stroke-width="2"/><circle cx="88" cy="60" r="4.8" fill="#a7f3d0" stroke="'+ST+'" stroke-width="2"/></g>'+
+   /* 스틱·메뉴 */
+   '<circle cx="34" cy="86" r="8" fill="#6d4fd6" stroke="'+ST+'" stroke-width="2.6"/><circle cx="34" cy="86" r="4" fill="#c4b5fd"/><circle cx="88" cy="88" r="8" fill="#6d4fd6" stroke="'+ST+'" stroke-width="2.6"/><circle cx="88" cy="88" r="4" fill="#c4b5fd"/>'+
+   '<rect x="50" y="40" width="9" height="4" rx="2" fill="#6d4fd6"/><rect x="62" y="40" width="9" height="4" rx="2" fill="#6d4fd6"/>'+
+   mfSVG(2,false)+
+   /* 하트 생명바 */
+   '<g class="hbob h2">'+heart(40,6,"#f472b6")+heart(60,6,"#f472b6")+heart(80,6,"#f9a8d4")+'</g>'+
+   '<g class="tw"><path d="M108 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fffbe0"/></g><g class="tw tw2"><path d="M8 26l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#bae6fd"/></g>',
    mGrad(u+"g",[[0,"#ddd6fe"],[.55,"#a78bfa"],[1,"#f0abfc"]]));
 }
 /* 찌릿이: 정전기 솜뭉치 번개 꼬마 */
