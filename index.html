@@ -721,7 +721,7 @@ var INK="#2b1d4f";
 /* 공통 얼굴: 날렵한 눈 + 시크한 미소. dy로 높이를 맞춰요 */
 function mfSVG(dy,blush){
   return '<g transform="translate(0 '+(dy||0)+')"><g stroke="#2b1d4f" stroke-width="4" stroke-linecap="round" fill="none">'+
-   '<g class="eyes bbEn" stroke="none"><path d="M37 59Q46 55.5 54 60.5V68Q54 72.5 49 72.5H42Q37 72.5 37 67Z" fill="#2b1d4f"/><path d="M83 59Q74 55.5 66 60.5V68Q66 72.5 71 72.5H78Q83 72.5 83 67Z" fill="#2b1d4f"/><circle cx="48.5" cy="65.5" r="2" fill="#fff"/><circle cx="71.5" cy="65.5" r="2" fill="#fff"/></g>'+
+   '<g class="eyes bbEn" stroke="none"><ellipse cx="46" cy="65" rx="6.6" ry="8.2" fill="#2b1d4f"/><ellipse cx="74" cy="65" rx="6.6" ry="8.2" fill="#2b1d4f"/><circle cx="48.4" cy="61.8" r="2.7" fill="#fff"/><circle cx="76.4" cy="61.8" r="2.7" fill="#fff"/><circle cx="44.3" cy="68.3" r="1.2" fill="#fff" opacity=".85"/><circle cx="72.3" cy="68.3" r="1.2" fill="#fff" opacity=".85"/></g>'+
    '<g class="bbEs"><path d="M39 63Q46 70 53 63"/><path d="M67 63Q74 70 81 63"/></g>'+
    '<path class="bbMn" d="M54 80.5Q60 82.5 67 78.5" stroke-width="3.4"/></g>'+
   '<g class="bbMh"><path d="M52 79Q60 87 69 77" fill="none" stroke="#2b1d4f" stroke-width="3.6" stroke-linecap="round"/><path d="M62.5 82.6L65 85.6L66.8 81.2Z" fill="#fff" stroke="#2b1d4f" stroke-width="1.2" stroke-linejoin="round"/></g>'+
@@ -735,15 +735,16 @@ var ST="#3b2478";
 function doldolSVG(){
   var u="dd"+(++bbN);
   return mWrap(
-   '<path d="M20 78L14 56L26 36L44 30L78 30L98 38L108 60L102 84L86 104L44 104L26 96Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
-   '<path d="M26 36L44 52L14 56ZM98 38L84 56L108 60ZM44 104L52 84L26 96Z" fill="#fff" opacity=".16"/>'+
-   '<path class="dtw" d="M96 74L108 66L112 80L102 90Z" fill="url(#'+u+'k)" stroke="'+ST+'" stroke-width="2.5" stroke-linejoin="round"/>'+
-   '<path d="M14 92L20 78L30 92L24 102Z" fill="url(#'+u+'k)" stroke="'+ST+'" stroke-width="2.5" stroke-linejoin="round"/>'+
-   '<path d="M24 52Q24 12 60 10Q96 12 96 52Z" fill="url(#'+u+'h)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
-   '<rect x="16" y="48" width="88" height="10" rx="5" fill="#f9a8d4" stroke="'+ST+'" stroke-width="3"/>'+
-   '<circle cx="60" cy="31" r="9" fill="#e0f2fe" stroke="'+ST+'" stroke-width="3"/><circle class="dlamp" cx="60" cy="31" r="5" fill="#7dd3fc"/>'+
-   '<path class="dbeam" d="M52 24L40 8M60 22V4M68 24L80 8" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>'+
-   mfSVG(8),
+   '<path d="M14 80Q10 50 36 40Q60 32 84 40Q110 50 106 80Q104 104 82 108H38Q16 104 14 80Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+   '<path d="M36 40L46 56L18 62ZM84 40L76 56L102 62Z" fill="#fff" opacity=".14"/>'+
+   '<ellipse cx="34" cy="62" rx="5" ry="9" fill="#fff" opacity=".35" transform="rotate(24 34 62)"/>'+
+   '<path class="dtw" d="M92 84L106 76L110 90L98 98Z" fill="url(#'+u+'k)" stroke="'+ST+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+   '<path d="M14 96L20 84L28 96L22 104Z" fill="url(#'+u+'k)" stroke="'+ST+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+   '<path d="M32 44Q32 16 60 14Q88 16 88 44Z" fill="url(#'+u+'h)" stroke="'+ST+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+   '<rect x="24" y="40" width="72" height="9" rx="4.5" fill="#f9a8d4" stroke="'+ST+'" stroke-width="3"/>'+
+   '<circle cx="60" cy="27" r="7.5" fill="#e0f2fe" stroke="'+ST+'" stroke-width="3"/><circle class="dlamp" cx="60" cy="27" r="4" fill="#7dd3fc"/>'+
+   '<path class="dbeam" d="M54 20L46 6M60 18V2M66 20L74 6" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>'+
+   mfSVG(12),
    mGrad(u+"g",[[0,"#c4b5fd"],[1,"#7c5cf0"]])+mGrad(u+"k",[[0,"#fbcfe8"],[1,"#f472b6"]],1,1)+mGrad(u+"h",[[0,"#f9a8d4"],[1,"#d946a8"]]));
 }
 /* 겜돌이: 게임패드 */
@@ -878,7 +879,7 @@ function coinSVG(){
   '<path d="M88 40l2.2 5.2 5.2 2.2-5.2 2.2L88 55l-2.2-5.2-5.2-2.2 5.2-2.2z" fill="#c4b5fd" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" transform="translate(-3 -6) scale(.9)"/>'+
   '<g clip-path="url(#'+u+'c)"><rect class="cnShine" x="-30" y="-10" width="16" height="140" fill="#fff" opacity=".5" transform="rotate(20 60 60)"/></g>'+
   '<g stroke="#2b1d4f" stroke-width="4" stroke-linecap="round" fill="none">'+
-   '<g class="eyes bbEn" stroke="none"><path d="M37 59Q46 55.5 54 60.5V68Q54 72.5 49 72.5H42Q37 72.5 37 67Z" fill="#2b1d4f"/><path d="M83 59Q74 55.5 66 60.5V68Q66 72.5 71 72.5H78Q83 72.5 83 67Z" fill="#2b1d4f"/><circle cx="48.5" cy="65.5" r="2" fill="#fff"/><circle cx="71.5" cy="65.5" r="2" fill="#fff"/></g>'+
+   '<g class="eyes bbEn" stroke="none"><ellipse cx="46" cy="65" rx="6.6" ry="8.2" fill="#2b1d4f"/><ellipse cx="74" cy="65" rx="6.6" ry="8.2" fill="#2b1d4f"/><circle cx="48.4" cy="61.8" r="2.7" fill="#fff"/><circle cx="76.4" cy="61.8" r="2.7" fill="#fff"/><circle cx="44.3" cy="68.3" r="1.2" fill="#fff" opacity=".85"/><circle cx="72.3" cy="68.3" r="1.2" fill="#fff" opacity=".85"/></g>'+
    '<g class="bbEs"><path d="M39 63Q46 70 53 63"/><path d="M67 63Q74 70 81 63"/></g>'+
    '<path class="bbMn" d="M54 80.5Q60 82.5 67 78.5" stroke-width="3.4"/></g>'+
   '<g class="bbMh"><path d="M52 79Q60 87 69 77" fill="none" stroke="#2b1d4f" stroke-width="3.6" stroke-linecap="round"/><path d="M62.5 82.6L65 85.6L66.8 81.2Z" fill="#fff" stroke="#2b1d4f" stroke-width="1.2" stroke-linejoin="round"/></g>'+
