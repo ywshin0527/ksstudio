@@ -103,6 +103,31 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .mi-body{flex:1;min-width:200px}.mi-body b{font-size:19px;color:var(--tc,#fff)}.mi-body small,.mi-st small{display:block;color:var(--muted);margin-top:4px}
 .mi-bar{height:10px;background:#0008;border-radius:999px;overflow:hidden;margin-top:6px}.mi-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tc,#a78bfa),#f472b6);border-radius:999px}
 .mi-st{text-align:right}.mi-st b{font-size:22px}
+.mas{position:fixed;right:18px;bottom:16px;z-index:35;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.mas>*{pointer-events:auto}.mas[hidden]{display:none!important}
+.mas-body{width:96px;height:96px;background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 6px 10px #000a);-webkit-tap-highlight-color:transparent}
+.mas-body svg{width:100%;height:100%;animation:masbob 2.8s ease-in-out infinite;transform-origin:50% 90%}
+.mas-body .eyes{animation:masblink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+.mas-body.jump svg{animation:masjump .6s}.mas-body.wig svg{animation:maswig .9s}.mas-body.eat svg{animation:maseat .8s}
+@keyframes masbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes masblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes masjump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-26px) scale(1.06,.94)}70%{transform:translateY(0) scale(.94,1.06)}100%{transform:translateY(0)}}
+@keyframes maswig{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg) translateY(-8px)}35%{transform:rotate(12deg) translateY(-2px)}55%{transform:rotate(-10deg) translateY(-8px)}75%{transform:rotate(10deg)}}
+@keyframes maseat{0%,100%{transform:scale(1)}20%{transform:scale(1.1,.9)}40%{transform:scale(.92,1.08)}60%{transform:scale(1.08,.92)}80%{transform:scale(.97,1.03)}}
+.mas-b{position:relative;max-width:270px;background:var(--card2);border:2px solid var(--accent);border-radius:16px;padding:11px 13px;box-shadow:0 8px 24px #000a;font-size:14px;line-height:1.5}
+.mas-b::after{content:"";position:absolute;right:38px;bottom:-9px;width:14px;height:14px;background:var(--card2);border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg)}
+.mas-t small{color:var(--muted)}
+.mas-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.mas-btns button{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.mas-btns button:hover{border-color:var(--accent);background:var(--card)}
+.mas-fl{position:absolute;bottom:70px;font-size:22px;pointer-events:none;animation:masfl 1.3s ease-out forwards;opacity:0}
+@keyframes masfl{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-90px) scale(1.2);opacity:0}}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc{background:var(--bg);border:2px solid var(--border);border-radius:14px;padding:6px 4px 8px;text-align:center;color:inherit;cursor:pointer;transition:.15s}
+.mc:hover{transform:translateY(-3px);border-color:var(--accent2)}.mc.on{border-color:var(--accent);box-shadow:0 0 16px #a78bfa77;background:var(--card)}
+.mc svg{width:100%;display:block}.mc b{display:block;font-size:14px}.mc small{color:var(--muted);font-size:11px}
+.mpv{min-height:2.8em;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--text)}
+@media(max-width:900px){.mas{bottom:76px;right:10px}.mas-body{width:78px;height:78px}.mgrid{grid-template-columns:repeat(2,1fr)}}
 /* ===== v2 redesign: arcade console look (sidebar + teal palette) ===== */
 :root{--bg:#06040f;--bar:#0b0818;--card:#120d26;--card2:#1e1640;--text:#f4f0ff;--muted:#a79fcb;--border:#2a2052;--accent:#a78bfa;--accent2:#f472b6}
 body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),var(--bg)}
@@ -223,6 +248,7 @@ body{background:radial-gradient(1200px 600px at 80% -10%,#3b1d8a55,transparent),
 </div></div>
 <div class="modal" id="dlg"><div class="box" id="dlgBox"></div></div>
 <div id="maint" class="maint" hidden><div class="mbox"><div class="mico">🛠️</div><h1>점검 중입니다</h1><p>KS STUDIO 게임 광장을 잠시 점검하고 있어요.<br>조금만 기다렸다가 다시 들어와 주세요!</p><small>Under maintenance — please check back soon.</small><button id="maintAdmin" class="maintlink">관리자 로그인</button></div></div>
+<div id="mascot" class="mas" hidden><div id="masBubble" class="mas-b" hidden></div><button id="masBody" class="mas-body" aria-label="마스코트"></button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -345,7 +371,7 @@ function drawHome(){
     var done=w.claims&&w.claims[m.id]===today();
     return '<div><a class="card" href="'+esc(/^https:\/\//.test(m.url)?m.url:"#")+'" target="_blank" rel="noopener noreferrer"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue(m.name)+',55%,45%),hsl('+((hue(m.name)+50)%360)+',55%,25%))">⛏<span class="tag">'+(done?"✅ 오늘 완료":"<i class=ci></i> +"+m.coins)+'</span></div><b>'+esc(m.name)+'</b><small>'+esc(m.sub)+'</small></a><div class="uc-act"><button data-claim="'+esc(m.id)+'"><i class=ci></i> 오늘 보상 받기</button></div></div>';
   }).join("");
-  drawMiner();drawCommunity();
+  drawMiner();drawMascot();drawCommunity();
   if(S.admin)drawAdmin();
   tryPopup();
   if(curGame())drawView();
@@ -579,7 +605,7 @@ function tryPopup(){
 }
 
 /* ───────── 대화창 ───────── */
-function dialog(html){var d=$("dlg");$("dlgBox").innerHTML=html;d.classList.add("show");return d}
+function dialog(html){var d=$("dlg");$("dlgBox").style.maxWidth="";$("dlgBox").onclick=null;$("dlgBox").innerHTML=html;d.classList.add("show");return d}
 function closeDlg(){$("dlg").classList.remove("show");$("dlgBox").innerHTML=""}
 $("dlg").addEventListener("click",function(e){if(e.target===this)closeDlg()});
 function ask(title,text,withInput){
@@ -683,6 +709,148 @@ async function claimMine(id){
   w.claims[id]=today();var b=mineRecord(w,m.coins);
   try{await saveWallet(w);toast("⛏ +"+(m.coins+b)+" 로컬 코인!"+(b?" (연속 "+w.streak+"일 보너스 +"+b+")":""))}catch(e){toast("❌ 코인을 저장하지 못했어요")}
 }
+/* ── 마스코트 8마리 (로그인하면 고르는 안내·놀이 친구) ── */
+var INK="#2b1d4f",ST=' stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"';
+function mShadow(){return '<ellipse cx="100" cy="187" rx="48" ry="7" fill="#0003"/>'}
+function mFeet(f){return '<ellipse cx="72" cy="172" rx="18" ry="10" fill="'+f+'"'+ST+'/><ellipse cx="128" cy="172" rx="18" ry="10" fill="'+f+'"'+ST+'/>'}
+function mBody(f){return '<ellipse cx="100" cy="116" rx="66" ry="58" fill="'+f+'"'+ST+'/>'}
+function mBelly(f){return '<ellipse cx="100" cy="152" rx="34" ry="20" fill="'+f+'"/>'}
+function mEyes(sl){return sl?'<g class="eyes"><path d="M66 113 Q76 103 86 113" fill="none" stroke="'+INK+'" stroke-width="4.5" stroke-linecap="round"/><path d="M114 113 Q124 103 134 113" fill="none" stroke="'+INK+'" stroke-width="4.5" stroke-linecap="round"/></g>':
+ '<g class="eyes"><ellipse cx="76" cy="112" rx="9" ry="11" fill="'+INK+'"/><ellipse cx="124" cy="112" rx="9" ry="11" fill="'+INK+'"/><circle cx="79" cy="108" r="3.6" fill="#fff"/><circle cx="127" cy="108" r="3.6" fill="#fff"/><circle cx="73" cy="116" r="1.8" fill="#fff"/><circle cx="121" cy="116" r="1.8" fill="#fff"/></g>'}
+function mBlush(){return '<ellipse cx="56" cy="131" rx="11" ry="7" fill="#ff8fab" opacity=".55"/><ellipse cx="144" cy="131" rx="11" ry="7" fill="#ff8fab" opacity=".55"/>'}
+function mLine(d){return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'}
+var SP={
+ cat:function(m){return mShadow()+
+  '<path d="M158 150 Q198 146 186 102" fill="none" stroke="'+INK+'" stroke-width="22" stroke-linecap="round"/><path d="M158 150 Q198 146 186 102" fill="none" stroke="'+m.b+'" stroke-width="14" stroke-linecap="round"/>'+
+  '<polygon points="36,78 46,22 90,54" fill="'+m.b+'"'+ST+'/><polygon points="164,78 154,22 110,54" fill="'+m.b+'"'+ST+'/><polygon points="48,66 53,38 76,54" fill="'+m.a+'"/><polygon points="152,66 147,38 124,54" fill="'+m.a+'"/>'+
+  mFeet(m.bl)+mBody(m.b)+mBelly(m.bl)+'<path d="M92 66 L92 78 M100 63 L100 78 M108 66 L108 78" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round"/>'+
+  mEyes()+mBlush()+'<path d="M34 120 L52 124 M32 134 L52 134 M166 120 L148 124 M168 134 L148 134" stroke="'+INK+'" stroke-width="2.5" stroke-linecap="round"/><polygon points="95,120 105,120 100,127" fill="#f472b6"/>'+mLine("M92 130 Q96 137 100 129 Q104 137 108 130")},
+ bunny:function(m){return mShadow()+
+  '<ellipse cx="68" cy="44" rx="15" ry="38" transform="rotate(-8 68 44)" fill="'+m.b+'"'+ST+'/><ellipse cx="132" cy="44" rx="15" ry="38" transform="rotate(8 132 44)" fill="'+m.b+'"'+ST+'/><ellipse cx="68" cy="46" rx="7" ry="26" transform="rotate(-8 68 46)" fill="'+m.a+'"/><ellipse cx="132" cy="46" rx="7" ry="26" transform="rotate(8 132 46)" fill="'+m.a+'"/>'+
+  '<circle cx="160" cy="160" r="13" fill="#fff"'+ST+'/>'+mFeet(m.bl)+mBody(m.b)+mBelly(m.bl)+mEyes()+mBlush()+
+  '<ellipse cx="100" cy="122" rx="5" ry="3.5" fill="#f472b6"/>'+mLine("M92 130 Q100 135 108 130")+'<rect x="95" y="133" width="10" height="9" rx="2" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/>'},
+ bear:function(m){return mShadow()+
+  '<circle cx="46" cy="68" r="20" fill="'+m.b+'"'+ST+'/><circle cx="154" cy="68" r="20" fill="'+m.b+'"'+ST+'/><circle cx="46" cy="68" r="10" fill="'+m.bl+'"/><circle cx="154" cy="68" r="10" fill="'+m.bl+'"/>'+
+  mFeet(m.b)+mBody(m.b)+mBelly(m.bl)+'<ellipse cx="100" cy="128" rx="26" ry="19" fill="'+m.bl+'"/>'+mEyes()+mBlush()+
+  '<ellipse cx="100" cy="121" rx="8" ry="5.5" fill="'+INK+'"/>'+mLine("M100 126 L100 131 Q94 137 90 133 M100 131 Q106 137 110 133")},
+ puppy:function(m){return mShadow()+
+  '<ellipse cx="42" cy="92" rx="18" ry="36" transform="rotate(14 42 92)" fill="'+m.a+'"'+ST+'/><ellipse cx="158" cy="92" rx="18" ry="36" transform="rotate(-14 158 92)" fill="'+m.a+'"'+ST+'/>'+
+  mFeet(m.bl)+mBody(m.b)+mBelly(m.bl)+'<ellipse cx="126" cy="106" rx="20" ry="22" fill="'+m.a+'" opacity=".9"/><ellipse cx="100" cy="128" rx="22" ry="16" fill="'+m.bl+'"/>'+mEyes()+mBlush()+
+  '<ellipse cx="100" cy="120" rx="7" ry="5" fill="'+INK+'"/>'+mLine("M100 125 L100 130 M90 132 Q100 140 110 132")+'<path d="M96 136 Q100 148 104 136Z" fill="#ff7a9a" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/>'},
+ penguin:function(m){return mShadow()+
+  '<ellipse cx="34" cy="122" rx="14" ry="30" transform="rotate(16 34 122)" fill="'+m.b+'"'+ST+'/><ellipse cx="166" cy="122" rx="14" ry="30" transform="rotate(-16 166 122)" fill="'+m.b+'"'+ST+'/>'+
+  mFeet(m.a)+mBody(m.b)+'<ellipse cx="100" cy="132" rx="46" ry="38" fill="#fff"/>'+mEyes()+mBlush()+
+  '<polygon points="90,121 110,121 100,136" fill="'+m.a+'"'+ST.replace('4','3')+'/>'},
+ fox:function(m){return mShadow()+
+  '<ellipse cx="176" cy="130" rx="17" ry="36" transform="rotate(26 176 130)" fill="'+m.b+'"'+ST+'/><ellipse cx="190" cy="156" rx="9" ry="12" transform="rotate(26 190 156)" fill="#fff"/>'+
+  '<polygon points="34,84 42,24 88,56" fill="'+m.b+'"'+ST+'/><polygon points="166,84 158,24 112,56" fill="'+m.b+'"'+ST+'/><polygon points="45,67 48,41 69,55" fill="#7c2d12"/><polygon points="155,67 152,41 131,55" fill="#7c2d12"/>'+
+  mFeet("#7c2d12")+mBody(m.b)+mBelly(m.bl)+'<path d="M34 122 Q64 116 84 140 Q56 150 34 122Z" fill="#fff"/><path d="M166 122 Q136 116 116 140 Q144 150 166 122Z" fill="#fff"/>'+
+  mEyes()+mBlush()+'<ellipse cx="100" cy="122" rx="5" ry="4" fill="'+INK+'"/>'+mLine("M91 129 Q96 136 100 129 Q104 136 109 129")},
+ star:function(m){return mShadow()+
+  '<path d="M30 70 L34 80 L44 84 L34 88 L30 98 L26 88 L16 84 L26 80Z" fill="#fff" opacity=".95"/><path d="M168 150 L171 157 L178 160 L171 163 L168 170 L165 163 L158 160 L165 157Z" fill="#fff" opacity=".95"/>'+
+  mFeet(m.a)+mBody(m.b)+mBelly(m.bl)+'<polygon points="100,12 109,33 131,35 114,50 119,72 100,60 81,72 86,50 69,35 91,33" fill="'+m.a+'"'+ST+'/>'+
+  mEyes()+mBlush()+'<path d="M90 127 Q100 146 110 127Z" fill="#c2415f" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>'},
+ ghost:function(m){return mShadow()+
+  '<path d="M36 168 L36 112 Q36 48 100 48 Q164 48 164 112 L164 168 Q148 150 132 168 Q116 150 100 168 Q84 150 68 168 Q52 150 36 168Z" fill="'+m.b+'"'+ST+'/>'+
+  '<ellipse cx="30" cy="128" rx="10" ry="16" transform="rotate(24 30 128)" fill="'+m.b+'"'+ST+'/><ellipse cx="170" cy="128" rx="10" ry="16" transform="rotate(-24 170 128)" fill="'+m.b+'"'+ST+'/>'+
+  '<path d="M98 50 Q92 28 110 32" fill="none" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/><text x="148" y="50" font-size="22" font-weight="900" font-family="Arial,sans-serif" fill="#818cf8">z</text><text x="162" y="34" font-size="15" font-weight="900" font-family="Arial,sans-serif" fill="#a5b4fc">z</text>'+
+  mEyes(true)+mBlush()+'<ellipse cx="100" cy="133" rx="5" ry="6" fill="#c2415f" stroke="'+INK+'" stroke-width="3"/>'}
+};
+var MASC=[
+ {id:"coco",name:"코코",kind:"고양이",sp:"cat",b:"#c4b5fd",bl:"#ede9fe",a:"#f9a8d4",cp:"냥~",snack:"🐟",trait:"도도해 보여도 속은 다정해요",hi:"안녕, 나는 코코야. 필요하면 불러, 냥~",
+  lines:["오늘 채굴은 했어? 연속 채굴이 중요하다냥~","햇볕 쬐고 싶다냥… 아, 게임도 좋지!","나 쓰다듬는 거 허락해 줄게냥~"]},
+ {id:"mungi",name:"뭉이",kind:"토끼",sp:"bunny",b:"#fff1f6",bl:"#ffe0ec",a:"#fda4c4",cp:"뭉…",snack:"🥕",trait:"수줍지만 설명은 꼼꼼해요",hi:"저, 저는 뭉이예요… 도와줄게요, 뭉…",
+  lines:["가끔 당근 생각이 나요, 뭉…","코인은 천천히 모아도 괜찮아요, 뭉…","같이 있어 줘서 고마워요, 뭉…"]},
+ {id:"gomdol",name:"곰돌",kind:"곰",sp:"bear",b:"#c08457",bl:"#e8c49a",a:"#e8c49a",cp:"곰~",snack:"🍯",trait:"느긋하고 포근한 곰이에요",hi:"어서 와요~ 곰돌이에요. 천천히 구경해요, 곰~",
+  lines:["서두르지 않아도 돼요, 곰~","꿀 한 입만 먹고 갈래요, 곰~","오늘도 포근한 하루예요, 곰~"]},
+ {id:"cookie",name:"쿠키",kind:"강아지",sp:"puppy",b:"#fde7c8",bl:"#fff7ea",a:"#b7793e",cp:"멍!",snack:"🦴",trait:"에너지 넘치는 댕댕이예요",hi:"왈! 쿠키예요! 같이 놀아요, 멍!",
+  lines:["산책 가고 싶어요, 멍!","카트 레이스 같이 달려요, 멍!","꼬리가 저절로 흔들려요, 멍!"]},
+ {id:"pengpeng",name:"펭펭",kind:"펭귄",sp:"penguin",b:"#3b3f7a",bl:"#fff",a:"#f59e0b",cp:"펭!",snack:"🐠",trait:"똑똑한 안내 박사예요",hi:"안내는 이 펭펭 박사에게 맡기세요, 펭!",
+  lines:["연구 결과, 연속 채굴이 이득이에요, 펭!","뒤뚱뒤뚱… 걷는 연습 중이에요, 펭!","궁금한 건 '알려줘'를 눌러요, 펭!"]},
+ {id:"kkumi",name:"꾸미",kind:"여우",sp:"fox",b:"#fb923c",bl:"#fff4e6",a:"#fff",cp:"쿠쿠~",snack:"🍇",trait:"장난기 가득 말썽쟁이예요",hi:"히힛, 꾸미야! 심심하면 나랑 놀자, 쿠쿠~",
+  lines:["내 꼬리 만지면 간지러워, 쿠쿠~","비밀인데… 채굴 연속이 제일 쏠쏠해, 쿠쿠~","장난 칠 거 없나, 쿠쿠~"]},
+ {id:"byeol",name:"별이",kind:"별 슬라임",sp:"star",b:"#fde047",bl:"#fef9c3",a:"#fb923c",cp:"반짝!",snack:"🍬",trait:"반짝반짝 응원단장이에요",hi:"반짝반짝! 별이가 응원할게요, 반짝!",
+  lines:["오늘도 힘내요, 반짝!","코인이 별처럼 쌓여요, 반짝!","당신은 최고의 광부예요, 반짝!"]},
+ {id:"dungsil",name:"둥실이",kind:"졸린 유령",sp:"ghost",b:"#e0e7ff",bl:"#e0e7ff",a:"#c7d2fe",cp:"둥실~",snack:"🍪",trait:"졸린 눈의 느림보 유령이에요",hi:"으음… 둥실이예요… 불렀어요? 둥실~",
+  lines:["하암… 낮잠 잘까, 둥실~","천천히 둥둥 떠다녀요, 둥실~","꿈에서도 코인을 캤어요, 둥실~"]}
+];
+function mascotOf(id){return MASC.find(function(x){return x.id===id})}
+function mascotSVG(m){return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+SP[m.sp](m)+'</svg>'}
+function masTone(m,t){return t+" "+m.cp}
+function masTopics(){return [
+ {k:"코인",t:"로컬 코인은 KS STUDIO 광장 안에서만 쓰는 코인이에요. 가입하면 "+START_COINS+"개를 주고, 코인 이벤트와 채굴장에서 더 모을 수 있어요."},
+ {k:"채굴장",t:"채굴장에서 게임을 깨면 코인을 받아요. 카트 레이스는 3등 안에 들면 +10! 연속으로 채굴하면 보너스가 붙고(최대 +5), 채굴량이 쌓이면 "+TIERS.map(function(x){return x.i}).join("→")+" 순서로 광부 등급이 올라가요."},
+ {k:"게임 올리기",t:"플레이어 게임의 '게임 올리기' 버튼으로 내 게임 링크를 올릴 수 있어요. 올라온 게임은 새 창에서 열리고, 플레이와 좋아요가 많으면 순위가 올라가요."},
+ {k:"소식·이야기",t:"소식·이야기에서 글과 댓글을 쓸 수 있어요. 코인 이벤트가 열리면 '받기' 버튼으로 코인을 가져가요. 기간이 끝나면 못 받으니 서둘러요!"},
+ {k:"오리지널",t:"ORIGINALS는 KS STUDIO가 직접 만든 공식 게임이에요. 카드를 누르면 설명이 나오고, 플레이 버튼으로 새 창에서 열려요."},
+ {k:"내 계정",t:"왼쪽 아래 내 이름 버튼에서 이름과 비밀번호를 바꾸고, 로그아웃이나 계정 삭제를 할 수 있어요. 마스코트도 거기서 다시 고를 수 있어요."}
+]}
+var masState={id:"",t:0};
+function masHidden(){try{return localStorage.getItem("ks_mas_hide")==="1"}catch(e){return false}}
+function masSay(html,btns,ms){
+  var b=$("masBubble");clearTimeout(masSay.t);
+  b.innerHTML='<div class="mas-t">'+html+'</div>'+(btns?'<div class="mas-btns">'+btns.map(function(x){return '<button data-ma="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>':"");
+  b.hidden=false;if(ms)masSay.t=setTimeout(function(){b.hidden=true},ms);
+}
+function masMenu(){var m=mascotOf(myWallet().mascot);if(!m)return;masSay(esc(m.hi),[["guide","📘 알려줘"],["play","🎈 놀자"],["chat","💬 한마디"],["change","🔄 바꾸기"],["hide","🙈 숨기기"]])}
+function masFx(emoji,n){
+  var host=$("mascot");for(var i=0;i<(n||3);i++){var s=document.createElement("span");s.className="mas-fl";s.textContent=emoji;s.style.right=(14+Math.random()*60)+"px";s.style.animationDelay=(i*0.12)+"s";host.appendChild(s);(function(x){setTimeout(function(){x.remove()},1500)})(s)}
+}
+function masAnim(c){var b=$("masBody");b.classList.remove("jump","wig","eat");void b.offsetWidth;b.classList.add(c);setTimeout(function(){b.classList.remove(c)},900)}
+function masLove(n){
+  var w=myWallet(),before=Math.floor((w.mlove||0)/10);w.mlove=(w.mlove||0)+n;
+  clearTimeout(masLove.t);masLove.t=setTimeout(function(){saveWallet(w).catch(function(){})},1200);
+  return {love:w.mlove,up:Math.floor(w.mlove/10)>before};
+}
+function masPlayMenu(m){var l=myWallet().mlove||0;masSay("뭐 하고 놀까요? <small>💗 친밀도 Lv."+(1+Math.floor(l/10))+" · "+l+"</small>",[["pet","🤚 쓰다듬기"],["feed","🍽 간식 "+m.snack],["dance","💃 춤추기"],["menu","← 뒤로"]])}
+function masAct(a){
+  var w=myWallet(),m=mascotOf(w.mascot);if(!m)return;
+  if(a==="menu")return masMenu();
+  if(a==="hide"){try{localStorage.setItem("ks_mas_hide","1")}catch(e){}drawMascot();return toast("마스코트를 숨겼어요. 내 이름 버튼에서 다시 불러요")}
+  if(a==="change")return pickMascot();
+  if(a==="guide")return masSay("뭐가 궁금해요?",masTopics().map(function(x,i){return ["t"+i,x.k]}).concat([["menu","← 뒤로"]]));
+  if(a.charAt(0)==="t"&&!isNaN(a.slice(1))){var tp=masTopics()[+a.slice(1)];return masSay(esc(masTone(m,tp.t)),[["guide","← 다른 것도"],["menu","처음으로"]])}
+  if(a==="chat"){masAnim("jump");var L=m.lines.concat([
+    masTone(m,"로컬 코인은 이 광장에서만 쓰는 코인이에요."),masTone(m,"채굴장에서 연속으로 채굴하면 보너스가 붙어요."),masTone(m,"소식·이야기에서 코인 이벤트를 놓치지 마세요.")]);
+    return masSay(esc(L[Math.floor(Math.random()*L.length)]),[["chat","💬 또!"],["menu","← 뒤로"]])}
+  if(a==="play")return masPlayMenu(m);
+  var r;
+  if(a==="pet"){masAnim("jump");masFx("💗",3);r=masLove(1);masSay(esc(masTone(m,["기분 좋아요","더 쓰다듬어 줘요","헤헤, 간지러워요"][Math.floor(Math.random()*3)]))+(r.up?"<br>🎉 친밀도가 올랐어요!":""),[["pet","🤚 한 번 더"],["play","← 뒤로"]])}
+  else if(a==="feed"){masAnim("eat");masFx(m.snack,3);r=masLove(2);masSay(esc(masTone(m,"냠냠, "+m.snack+" 맛있어요"))+(r.up?"<br>🎉 친밀도가 올랐어요!":""),[["feed","🍽 더 주기"],["play","← 뒤로"]])}
+  else if(a==="dance"){masAnim("wig");masFx("🎵",4);r=masLove(1);masSay(esc(masTone(m,"같이 춤춰요"))+(r.up?"<br>🎉 친밀도가 올랐어요!":""),[["dance","💃 한 번 더"],["play","← 뒤로"]])}
+}
+function pickMascot(){
+  var w=myWallet(),sel=w.mascot||"";
+  dialog('<h3>🐾 마스코트 고르기</h3><div class="note">함께할 친구를 골라요. 설명도 해 주고 같이 놀 수 있어요. 언제든 바꿀 수 있어요.</div><div class="mgrid">'+
+    MASC.map(function(m){return '<button class="mc'+(m.id===sel?" on":"")+'" data-mc="'+m.id+'">'+mascotSVG(m)+'<b>'+esc(m.name)+'</b><small>'+esc(m.kind)+'</small></button>'}).join("")+
+    '</div><div class="mpv" id="mpv">'+(sel?esc(masTone(mascotOf(sel),mascotOf(sel).trait)):"눌러서 만나 보세요!")+'</div><div class="btns"><button class="go" id="mcGo">함께하기</button><button class="ghost" id="mcX">닫기</button></div>');
+  $("dlgBox").style.maxWidth="640px";
+  var cur=sel;
+  $("dlgBox").onclick=function(e){var c=e.target.closest&&e.target.closest("[data-mc]");if(!c)return;cur=c.dataset.mc;
+    document.querySelectorAll(".mc").forEach(function(x){x.classList.toggle("on",x===c)});var m=mascotOf(cur);$("mpv").textContent=m.name+" · "+m.trait+" — “"+m.hi+"”"};
+  $("mcX").onclick=closeDlg;
+  $("mcGo").onclick=async function(){
+    if(!cur)return toast("친구를 먼저 골라 주세요");
+    var w2=myWallet();w2.mascot=cur;
+    try{await saveWallet(w2)}catch(e){return toast("❌ 저장하지 못했어요")}
+    try{localStorage.removeItem("ks_mas_hide")}catch(e){}
+    closeDlg();masState.id="";drawMascot();var m=mascotOf(cur);masSay(esc(masTone(m,"앞으로 잘 부탁해요")),null,4000);masAnim("jump");masFx("✨",4);
+  };
+}
+function drawMascot(){
+  var el=$("mascot");if(!el)return;
+  if(!S.uid||!S.ready||(MAINTENANCE&&!S.admin)){el.hidden=true;return}
+  var w=myWallet(),m=mascotOf(w.mascot);
+  if(!m){el.hidden=true;if(!S.masAsked){S.masAsked=true;var tries=0,tk=function(){if(!S.uid||mascotOf(myWallet().mascot)||++tries>60)return;if($("dlg").classList.contains("show"))return setTimeout(tk,1000);pickMascot()};setTimeout(tk,900)}return}
+  if(masHidden()){el.hidden=true;return}
+  el.hidden=false;
+  if(masState.id!==m.id){masState.id=m.id;$("masBody").innerHTML=mascotSVG(m);$("masBody").title=m.name;masSay(esc(masTone(m,m.hi.replace(/[,，]?\s*[^,，\s]+[~!…]*$/,""))),null,5500)}
+}
+function masInit(){
+  $("masBody").onclick=function(){var b=$("masBubble");if(!b.hidden){b.hidden=true;return}masAnim("jump");masMenu()};
+  $("masBubble").onclick=function(e){var x=e.target.closest&&e.target.closest("[data-ma]");if(x)masAct(x.dataset.ma)};
+}
+masInit();
 window.KS_API={loggedIn:function(){return !!S.uid},reward:async function(n){if(!S.uid)return false;var w=myWallet();var b=mineRecord(w,n);try{await saveWallet(w);if(b)toast("🔥 연속 "+w.streak+"일 보너스 +"+b+" 로컬 코인!");drawMiner();return true}catch(e){return false}}};
 function addMine(){
   dialog('<h3>⛏ 채굴장 게임 추가</h3><label>게임 이름<input id="mnName" maxlength="30"></label><label>한 줄 설명<input id="mnSub" maxlength="60"></label><label>게임 링크 (https://)<input id="mnUrl" maxlength="300"></label><label>보상 (로컬 코인)<input id="mnCoins" type="number" min="1" max="1000" value="10"></label><div class="btns"><button class="go" id="mnGo">추가</button><button class="ghost" id="mnX">닫기</button></div><div class="msg" id="mnMsg"></div>');
@@ -700,8 +868,9 @@ $("q").oninput=function(){S.q=this.value.trim().toLowerCase();drawHome()};
 $("maintAdmin").onclick=function(){authDialog("login")};
 $("meBtn").onclick=function(){
   if(!S.uid)return authDialog("login");
-  dialog('<h3>🙂 '+esc(name())+'</h3><div class="note">아이디: '+esc(S.uid)+(S.admin?" · 🛡 어드민":"")+'</div><div class="btns"><button class="go" id="mRen">이름 바꾸기</button><button class="ghost" id="mPw">비밀번호 바꾸기</button><button class="ghost" id="mOut">로그아웃</button><button class="danger" id="mDel">🗑 계정 삭제</button><button class="ghost" id="mX">닫기</button></div>');
+  dialog('<h3>🙂 '+esc(name())+'</h3><div class="note">아이디: '+esc(S.uid)+(S.admin?" · 🛡 어드민":"")+'</div><div class="btns"><button class="go" id="mRen">이름 바꾸기</button><button class="ghost" id="mMas">🐾 마스코트</button><button class="ghost" id="mPw">비밀번호 바꾸기</button><button class="ghost" id="mOut">로그아웃</button><button class="danger" id="mDel">🗑 계정 삭제</button><button class="ghost" id="mX">닫기</button></div>');
   $("mX").onclick=closeDlg;
+  $("mMas").onclick=function(){pickMascot()};
   $("mPw").onclick=function(){closeDlg();changePw()};
   $("mDel").onclick=function(){closeDlg();delMyAccount()};
   $("mOut").onclick=function(){closeDlg();setSession("");toast("로그아웃했어요")};
