@@ -1,0 +1,30 @@
+# Render Blueprint: 이 파일로 서버(웹 서비스)와 DB(Postgres)를 한 번에 만들 수 있어요.
+# Render 대시보드 → New → Blueprint → 이 레포 선택. (무료 플랜 조건은 Render 가격 페이지에서 확인하세요)
+databases:
+  - name: ksstudio-db
+    plan: free
+    databaseName: ksstudio
+    user: ksstudio
+
+services:
+  - type: web
+    name: ksstudio-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/ping
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ksstudio-db
+          property: connectionString
+      - key: TOKEN_SECRET        # 로그인 토큰 서명 키 (자동으로 만들어져요)
+        generateValue: true
+      - key: ADMIN_ID            # 어드민 아이디
+        value: scp신jam67
+      - key: ADMIN_PASSWORD      # 어드민 비밀번호: 배포할 때 직접 입력해요 (레포에 쓰지 마세요)
+        sync: false
+      - key: ALLOWED_ORIGINS     # 사이트 주소로 제한하려면 바꾸세요. 예: https://ywshin0527.github.io
+        value: "*"
