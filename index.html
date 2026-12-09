@@ -106,10 +106,10 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 .mas{position:fixed;right:18px;bottom:16px;z-index:35;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 .mas>*{pointer-events:auto}.mas[hidden]{display:none!important}
 .mas-body{width:96px;height:96px;background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 6px 10px #000a);-webkit-tap-highlight-color:transparent}
-.mas-body svg{width:100%;height:100%;animation:masbob 2.8s ease-in-out infinite;transform-origin:50% 90%}
+.mas-body svg{width:100%;height:100%;animation:masbob 4.2s ease-in-out infinite;transform-origin:50% 90%}
 .mas-body .eyes{animation:masblink 4.5s infinite;transform-box:fill-box;transform-origin:center}
 .mas-body.jump svg{animation:masjump .6s}.mas-body.wig svg{animation:maswig .9s}.mas-body.eat svg{animation:maseat .8s}
-@keyframes masbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes masbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes masblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes masjump{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-26px) scale(1.06,.94)}70%{transform:translateY(0) scale(.94,1.06)}100%{transform:translateY(0)}}
 @keyframes maswig{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg) translateY(-8px)}35%{transform:rotate(12deg) translateY(-2px)}55%{transform:rotate(-10deg) translateY(-8px)}75%{transform:rotate(10deg)}}
@@ -700,17 +700,17 @@ function mDefs(){return '<defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="
 function mGrad(id,stops,r){var s=stops.map(function(x,i){return '<stop offset="'+x[0]+'" stop-color="'+x[1]+'"/>'}).join("");return r?'<radialGradient id="'+id+'" cx=".35" cy=".3" r=".9">'+s+'</radialGradient>':'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'+s+'</linearGradient>'}
 function mShadow(){return '<ellipse cx="100" cy="187" rx="54" ry="8" fill="url(#gl)"/>'}
 function mFeet(f){return '<ellipse cx="72" cy="172" rx="18" ry="10" fill="'+f+'"'+ST+'/><ellipse cx="128" cy="172" rx="18" ry="10" fill="'+f+'"'+ST+'/>'}
-function mEyes(sl){return '<g class="eyes"><ellipse cx="76" cy="112" rx="9.5" ry="12" fill="url(#ey)"/><ellipse cx="124" cy="112" rx="9.5" ry="12" fill="url(#ey)"/><circle cx="79.5" cy="107" r="4.4" fill="#fff"/><circle cx="127.5" cy="107" r="4.4" fill="#fff"/><circle cx="72.5" cy="117" r="2.1" fill="#fff"/><circle cx="120.5" cy="117" r="2.1" fill="#fff"/><path d="M69 119 Q76 124 83 119" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><path d="M117 119 Q124 124 131 119" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g>'}
-function mBlush(){return '<ellipse cx="55" cy="131" rx="14" ry="9" fill="url(#bl)"/><ellipse cx="145" cy="131" rx="14" ry="9" fill="url(#bl)"/>'}
+function mEyes(){return '<g class="eyes"><ellipse cx="78" cy="114" rx="6.5" ry="8.5" fill="#2b1d4f"/><ellipse cx="122" cy="114" rx="6.5" ry="8.5" fill="#2b1d4f"/><circle cx="80" cy="111" r="2.6" fill="#fff"/><circle cx="124" cy="111" r="2.6" fill="#fff"/></g>'}
+function mBlush(){return ""}
 function mLine(d){return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'}
 function mSpark(x,y,s){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 -16 Q2 -2 16 0 Q2 2 0 16 Q-2 2 -16 0 Q-2 -2 0 -16Z" fill="#fbbf24" stroke="#fff7c2" stroke-width="1.6" stroke-linejoin="round"/><circle transform="translate('+x+' '+y+') scale('+s+')" r="2.4" fill="#fffbe6"/>'}
-function mDot(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity=".9"/>'}
-function mOpen(){return '<path d="M90 126 Q100 144 110 126Z" fill="#9d174d" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/><path d="M95 136 Q100 131 105 136 Q100 141 95 136Z" fill="#ff8fab"/>'}
+function mDot(){return ""}
+function mOpen(){return mLine("M92 128 Q100 135 108 128")}
 var SP={
  /* 불불이: 온몸이 불꽃 */
  bulbul:function(){
   var body='M100 14 C108 46 154 60 156 112 C158 152 132 178 100 178 C68 178 42 152 44 112 C46 82 68 68 78 40 C86 54 92 56 98 50 C100 38 98 28 100 14Z';
-  return '<defs></defs>'+mDefs().replace('</defs>','')+mGrad("bb1",[[0,"#fbcfe8"],[.35,"#f472b6"],[1,"#8b5cf6"]])+mGrad("bb2",[[0,"#fff1f7"],[1,"#f9a8d4"]])+mGrad("bb3",[[0,"#f9a8d4"],[1,"#d946ef"]])+'<radialGradient id="bbg"><stop offset="0" stop-color="#f472b6" stop-opacity=".55"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient></defs>'+
+  return '<defs></defs>'+mDefs().replace('</defs>','')+mGrad("bb1",[[0,"#fbcfe8"],[.35,"#f472b6"],[1,"#8b5cf6"]])+mGrad("bb2",[[0,"#fff1f7"],[1,"#f9a8d4"]])+mGrad("bb3",[[0,"#f9a8d4"],[1,"#d946ef"]])+'<radialGradient id="bbg"><stop offset="0" stop-color="#f472b6" stop-opacity=".22"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient></defs>'+
   '<circle cx="100" cy="108" r="92" fill="url(#bbg)"/>'+mShadow()+
   '<path d="M60 64 C50 46 62 30 66 18 C74 34 84 44 80 66Z" fill="url(#bb3)"'+ST+'/><path d="M140 64 C150 46 138 30 134 18 C126 34 116 44 120 66Z" fill="url(#bb3)"'+ST+'/>'+
   '<path d="M44 122 Q20 112 24 82 Q44 92 52 110Z" fill="url(#bb3)"'+ST+'/><path d="M156 122 Q180 112 176 82 Q156 92 148 110Z" fill="url(#bb3)"'+ST+'/>'+
@@ -744,20 +744,20 @@ var SP={
   '<circle cx="158" cy="94" r="1.8" fill="#fff"/><circle cx="172" cy="107" r="1.8" fill="#fff"/><circle cx="158" cy="120" r="1.8" fill="#fff"/><circle cx="144" cy="107" r="1.8" fill="#fff"/>'+
   mEyes()+mBlush()+mLine("M91 130 Q100 141 109 130")+'<circle cx="100" cy="150" r="3" fill="#f472b6"/>'+mSpark(172,44,.9)},
  /* 찌릿이: 번개 꼬마 */
- jjirit:function(){return mDefs().replace('</defs>','')+mGrad("jj1",[[0,"#ede9fe"],[1,"#a78bfa"]])+mGrad("jj2",[[0,"#fbcfe8"],[1,"#ec4899"]])+'<radialGradient id="jjg"><stop offset="0" stop-color="#c4b5fd" stop-opacity=".55"/><stop offset="1" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient></defs>'+
+ jjirit:function(){return mDefs().replace('</defs>','')+mGrad("jj1",[[0,"#ede9fe"],[1,"#a78bfa"]])+mGrad("jj2",[[0,"#fbcfe8"],[1,"#ec4899"]])+'<radialGradient id="jjg"><stop offset="0" stop-color="#c4b5fd" stop-opacity=".22"/><stop offset="1" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient></defs>'+
   '<circle cx="100" cy="110" r="92" fill="url(#jjg)"/>'+mShadow()+
   '<polygon points="38,64 22,94 38,92 28,120 58,84 42,86" fill="url(#jj2)"'+ST+'/><polygon points="162,64 178,94 162,92 172,120 142,84 158,86" fill="url(#jj2)"'+ST+'/>'+
   mFeet("#a78bfa")+'<ellipse cx="100" cy="116" rx="66" ry="58" fill="url(#jj1)"'+ST+'/><ellipse cx="100" cy="152" rx="34" ry="20" fill="#f5f3ff"/><ellipse cx="100" cy="116" rx="66" ry="58" fill="url(#sh)"/><path d="M52 92 Q56 72 74 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65"/>'+
   '<polygon points="106,4 74,54 98,54 86,88 128,32 104,32" fill="url(#jj2)"'+ST+'/><polygon points="102,14 88,40 100,40" fill="#fff" opacity=".6"/>'+
-  mEyes()+'<circle cx="55" cy="131" r="10" fill="#f472b6"/><circle cx="145" cy="131" r="10" fill="#f472b6"/><circle cx="52" cy="128" r="2.6" fill="#fff" opacity=".8"/><circle cx="142" cy="128" r="2.6" fill="#fff" opacity=".8"/>'+mOpen()+
+  mEyes()+''+mOpen()+
   '<path d="M96 152 L102 152 L98 162 L106 160 L96 174" fill="none" stroke="#ec4899" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'+mDot(30,52,2.6,"#fbcfe8")+mSpark(160,30,.8)},
  /* 반짝이: 소원 별 */
  banjjak:function(){var pts="100,28 123.5,75.6 176.1,83.3 138,120.4 147,172.7 100,148 53,172.7 62,120.4 23.9,83.3 76.5,75.6";
-  return mDefs().replace('</defs>','')+mGrad("bj1",[[0,"#fff1f7"],[.5,"#f472b6"],[1,"#a855f7"]])+'<radialGradient id="bjg"><stop offset="0" stop-color="#f472b6" stop-opacity=".55"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient></defs>'+
+  return mDefs().replace('</defs>','')+mGrad("bj1",[[0,"#fff1f7"],[.5,"#f472b6"],[1,"#a855f7"]])+'<radialGradient id="bjg"><stop offset="0" stop-color="#f472b6" stop-opacity=".22"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient></defs>'+
   '<circle cx="100" cy="108" r="94" fill="url(#bjg)"/>'+mShadow()+
   '<polygon points="'+pts+'" fill="'+INK+'" stroke="'+INK+'" stroke-width="16" stroke-linejoin="round"/><polygon points="'+pts+'" fill="url(#bj1)" stroke="#fbcfe8" stroke-width="8" stroke-linejoin="round"/>'+
   '<polygon points="'+pts+'" transform="translate(100 108) scale(.72) translate(-100 -108)" fill="#fff" opacity=".28"/><polygon points="'+pts+'" fill="url(#sh)"/>'+
-  mEyes()+'<ellipse cx="70" cy="135" rx="12" ry="8" fill="url(#bl)"/><ellipse cx="130" cy="135" rx="12" ry="8" fill="url(#bl)"/>'+mLine("M92 128 Q100 138 108 128")+
+  mEyes()+mLine("M92 128 Q100 138 108 128")+
   '<path transform="translate(28 46) scale(.7)" d="M0 -16 Q2 -2 16 0 Q2 2 0 16 Q-2 2 -16 0 Q-2 -2 0 -16Z" fill="#fff"/>'+mDot(30,150,2.4,"#f9a8d4")+mDot(176,140,2.4,"#c4b5fd")+mSpark(172,40,.85)},
  /* 말랑이: 슬라임 왕 */
  malang:function(){var body='M100 54 C144 54 172 90 170 128 C168 162 142 178 100 178 C58 178 32 162 30 128 C28 90 56 54 100 54Z';
@@ -769,7 +769,7 @@ var SP={
   '<path d="M72 62 L80 32 L92 48 L100 24 L108 48 L120 32 L128 62Z" fill="url(#ml2)"'+ST+'/><path d="M76 56 L82 38 L90 50" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><circle cx="100" cy="46" r="5" fill="#fff" stroke="'+INK+'" stroke-width="2"/><circle cx="82" cy="46" r="3" fill="#c4b5fd"/><circle cx="118" cy="46" r="3" fill="#c4b5fd"/>'+mSpark(168,60,.7)},
  /* 헥사: 엠블럼 수호자 */
  hexa:function(){var hx="100,22 168,60 168,138 100,176 32,138 32,60";
-  return mDefs().replace('</defs>','')+mGrad("hx1",[[0,"#f5f3ff"],[1,"#c4b5fd"]])+'<linearGradient id="hx2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#6d28d9"/></linearGradient><radialGradient id="hxg"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".5"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs>'+
+  return mDefs().replace('</defs>','')+mGrad("hx1",[[0,"#f5f3ff"],[1,"#c4b5fd"]])+'<linearGradient id="hx2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#6d28d9"/></linearGradient><radialGradient id="hxg"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".22"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs>'+
   '<circle cx="100" cy="100" r="92" fill="url(#hxg)"/>'+mShadow()+mFeet("#a78bfa")+
   '<polygon points="'+hx+'" fill="'+INK+'" stroke="'+INK+'" stroke-width="14" stroke-linejoin="round"/><polygon points="'+hx+'" fill="url(#hx1)" stroke="url(#hx2)" stroke-width="8" stroke-linejoin="round"/>'+
   '<polygon points="100,38 154,68 154,132 100,162 46,132 46,68" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".7"/><polygon points="'+hx+'" fill="url(#sh)"/><path d="M52 70 L92 46" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>'+
