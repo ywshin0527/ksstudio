@@ -115,9 +115,9 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 @keyframes maswig{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg) translateY(-8px)}35%{transform:rotate(12deg) translateY(-2px)}55%{transform:rotate(-10deg) translateY(-8px)}75%{transform:rotate(10deg)}}
 @keyframes maseat{0%,100%{transform:scale(1)}20%{transform:scale(1.1,.9)}40%{transform:scale(.92,1.08)}60%{transform:scale(1.08,.92)}80%{transform:scale(.97,1.03)}}
 
-.bbEh,.bbEs,.bbMh{display:none}
-.mas-body.happy .bbEn,.mas-body.sleep .bbEn,.mc:hover .bbEn{display:none}.mas-body.happy .bbEh,.mc:hover .bbEh{display:inline}.mas-body.sleep .bbEs{display:inline}
-.mas-body.happy .bbMn,.mas-body.nom .bbMn,.mc:hover .bbMn{display:none}.mas-body.happy .bbMh,.mas-body.nom .bbMh,.mc:hover .bbMh{display:inline}
+.bbEh,.bbEs,.bbMh,.bbMo{display:none}
+.mas-body.sleep .bbEn{display:none}.mas-body.sleep .bbEs{display:inline}
+.mas-body.happy .bbMn,.mas-body.nom .bbMn,.mc:hover .bbMn{display:none}.mas-body.happy .bbMh,.mc:hover .bbMh{display:inline}.mas-body.nom .bbMh{display:none}.mas-body.nom .bbMo{display:inline}
 .bbW{transform-box:fill-box;transform-origin:50% 100%;animation:bbfl .8s ease-in-out infinite alternate}.bbW.w2{animation-duration:.95s;animation-delay:-.3s}.bbW.w3{animation-duration:.7s;animation-delay:-.5s}
 .mas-body.mv .bbW{animation-duration:.28s}.mas-body.sleep .bbW{animation-duration:2.4s}
 @keyframes bbfl{0%{transform:scale(.92,.9) skewX(-5deg)}100%{transform:scale(1.04,1.1) skewX(5deg)}}
@@ -832,17 +832,17 @@ function bbSVG(){
    '<path class="bbW w3" d="M68 72C90 62 92 40 84 10C72 32 58 52 68 72Z"/>'+
    '<path class="bbW w1" d="M60 74C42 58 50 30 60 -4C70 30 78 58 60 74Z"/></g></g>'+
   '<g class="bbTuft" fill="url(#'+u+'g)" stroke="#3b2478" stroke-width="3" stroke-linejoin="round">'+
-   '<path class="bbW w2" d="M30 60C12 58 10 42 16 30C25 40 33 46 36 56Z"/><path class="bbW w3" d="M90 60C108 58 110 42 104 30C95 40 87 46 84 56Z"/></g>'+
+   '<path class="bbW w2" d="M31 60C10 56 8 38 12 22C24 34 33 42 37 56Z"/><path class="bbW w3" d="M89 60C110 56 112 38 108 22C96 34 87 42 83 56Z"/></g>'+
   '<path d="M60 10C66 28 94 38 97 70C100 94 82 112 60 112C38 112 20 94 23 70C26 38 54 28 60 10Z" fill="url(#'+u+'g)" stroke="#3b2478" stroke-width="3.5" stroke-linejoin="round"/>'+
   '<ellipse cx="60" cy="94" rx="24" ry="14" fill="url(#'+u+'b)"/>'+
   '<ellipse cx="41" cy="52" rx="5" ry="11" fill="#fff" opacity=".4" transform="rotate(24 41 52)"/>'+
   '<g stroke="#2b1d4f" stroke-width="4" stroke-linecap="round" fill="none">'+
-   '<g class="eyes bbEn" stroke="none"><ellipse cx="46" cy="70" rx="6.5" ry="8.5" fill="#2b1d4f"/><ellipse cx="74" cy="70" rx="6.5" ry="8.5" fill="#2b1d4f"/><circle cx="48.4" cy="66.5" r="2.5" fill="#fff"/><circle cx="76.4" cy="66.5" r="2.5" fill="#fff"/></g>'+
+   '<g class="eyes bbEn" stroke="none"><path d="M38.5 64.5Q47 60.5 53.5 67V74Q53.5 80 46 80Q38.5 80 38.5 74Z" fill="#2b1d4f"/><path d="M81.5 64.5Q73 60.5 66.5 67V74Q66.5 80 74 80Q81.5 80 81.5 74Z" fill="#2b1d4f"/><circle cx="48.6" cy="70" r="2.6" fill="#fff"/><circle cx="76.6" cy="70" r="2.6" fill="#fff"/><circle cx="44" cy="75.5" r="1.2" fill="#fff" opacity=".8"/><circle cx="72" cy="75.5" r="1.2" fill="#fff" opacity=".8"/></g>'+
    '<g class="bbEh"><path d="M39 73Q46 60 53 73"/><path d="M67 73Q74 60 81 73"/></g>'+
    '<g class="bbEs"><path d="M39 69Q46 76 53 69"/><path d="M67 69Q74 76 81 69"/></g>'+
-   '<path class="bbMn" d="M52 85Q60 93 68 85"/></g>'+
-  '<g class="bbMh"><path d="M50 82Q60 104 70 82Z" fill="#2b1d4f" stroke="#2b1d4f" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="93" rx="5.5" ry="3.4" fill="#fb7185"/></g>'+
-  '<ellipse cx="34" cy="84" rx="7" ry="4.5" fill="#fb7185" opacity=".5"/><ellipse cx="86" cy="84" rx="7" ry="4.5" fill="#fb7185" opacity=".5"/>'+
+   '<path class="bbMn" d="M54 86.5Q60 88.5 67 84.5" stroke-width="3.4"/></g>'+
+  '<g class="bbMh"><path d="M52 85Q60 93 69 83" fill="none" stroke="#2b1d4f" stroke-width="3.6" stroke-linecap="round"/><path d="M62.5 88.6L65 91.6L66.8 87.2Z" fill="#fff" stroke="#2b1d4f" stroke-width="1.2" stroke-linejoin="round"/></g><g class="bbMo"><ellipse cx="60" cy="89" rx="4.4" ry="4.8" fill="#2b1d4f"/><ellipse cx="60" cy="91.6" rx="2.6" ry="1.8" fill="#fb7185"/></g>'+
+  '<ellipse cx="34" cy="84" rx="7" ry="4.5" fill="#fb7185" opacity=".22"/><ellipse cx="86" cy="84" rx="7" ry="4.5" fill="#fb7185" opacity=".22"/>'+
   '</svg>';
 }
 var SPF={bulbul:bbSVG};
@@ -884,7 +884,7 @@ function bbRun(t){
 function bbSync(){
   if(masState.id==="bulbul"&&!bb.raf&&!matchMedia("(prefers-reduced-motion: reduce)").matches){bb.t=performance.now();bb.raf=requestAnimationFrame(bbRun)}
   clearInterval(bb.smileT);
-  if(masState.id==="bulbul")bb.smileT=setInterval(function(){if($("masBubble").hidden&&!$("masBody").classList.contains("sleep"))bbFace("happy",1500)},11000);
+  if(masState.id==="bulbul")bb.smileT=setInterval(function(){if($("masBubble").hidden&&!$("masBody").classList.contains("sleep"))bbFace("happy",1300)},16000);
   else{var e=$("mascot");if(e)e.style.transform="";var b=$("masBody");if(b)b.style.transform=""}
 }
 addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;bb.px=e.clientX;bb.py=e.clientY;bb.lm=Date.now();bb.hold=0});
