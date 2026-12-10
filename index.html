@@ -358,7 +358,7 @@ async function who(){
   try{var u=await claude.use("user");if(u)S.owner=!!(await u.isOwner())||!!(await u.canEdit())}catch(e){}
   try{S.uid=localStorage.getItem(SESSION)||""}catch(e){}
 }
-var MAINTENANCE=false; /* true = 점검 중 화면 (어드민만 통과). 다시 열 때 false로 */
+var MAINTENANCE=true; /* true = 점검 중 화면 (어드민만 통과). 다시 열 때 false로 */
 function refreshAdmin(){S.admin=!!S.uid&&!!S.meAdmin}
 function myWallet(){
   if(!S.uid)return {id:"",coins:0,name:"손님",claims:{}};
