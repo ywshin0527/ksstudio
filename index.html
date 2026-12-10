@@ -234,6 +234,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .cm .cn{font-size:11px;opacity:.75;display:block}.cm .cn button{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;padding:0 0 0 6px}
 .chat-f{display:flex;gap:6px;margin-top:8px}.chat-f input{flex:1;min-width:0;font:inherit;padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
 .chat-e{text-align:center;color:var(--muted);font-size:13px;margin:auto}
+.top-links a{position:relative}.nb{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #120b2e;animation:nbp .5s}@keyframes nbp{from{transform:scale(.3)}to{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -1097,7 +1098,15 @@ function masGo(hash){location.hash=hash;if(hash==="#home")window.scrollTo(0,0)}
 
 
 /* ───────── 수다방 실시간 채팅 ───────── */
-var CH={msgs:[],seq:0,busy:false,off:0,sys:[],first:true};
+var CH={msgs:[],seq:0,busy:false,off:0,sys:[],first:true,unread:0,loaded:false,tick:0,title:document.title};
+function chatInView(){var s=$("community");if(!s||document.hidden)return false;var r=s.getBoundingClientRect();return r.top<innerHeight*0.7&&r.bottom>innerHeight*0.2}
+function chatBadge(){
+  var a=document.querySelector('.top-links a[href="#community"]');if(!a)return;
+  var b=a.querySelector(".nb");
+  if(!CH.unread){if(b)b.remove()}else{if(!b){b=document.createElement("span");b.className="nb";a.appendChild(b)}b.textContent=CH.unread>99?"99+":CH.unread}
+  document.title=(CH.unread?"("+CH.unread+") ":"")+CH.title;
+}
+function chatRead(){if(CH.unread&&chatInView()){CH.unread=0;chatBadge()}}
 function chatSt(s){var e=$("chatSt");if(e)e.textContent=s}
 function chatDraw(){
   var L=$("chatL");if(!L)return;
@@ -1110,16 +1119,17 @@ function chatDraw(){
   if(near){L.scrollTop=L.scrollHeight;CH.first=false}
 }
 async function chatPoll(){
-  if(CH.busy||document.hidden||Date.now()<CH.off)return;
-  var sec=$("community");if(!sec)return;var r=sec.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  if(CH.busy||Date.now()<CH.off)return;
+  CH.tick++;if(CH.loaded&&!chatInView()&&CH.tick%3)return; /* 다른 곳에 있으면 9초마다 확인 */
   CH.busy=true;
   try{
     var res=await fetch(API_URL+"/api/chat?after="+CH.seq);
     if(res.status===404){CH.off=Date.now()+60000;chatSt("서버가 아직 새 버전이 아니에요 (Render에서 다시 배포해 주세요)");return}
     var j=await res.json();if(!j.ok)throw 0;
     if(j.seq<CH.seq){CH.seq=0;CH.msgs=[]}
-    if(j.msgs.length){j.msgs.forEach(function(m){if(!CH.msgs.some(function(x){return x.id===m.id}))CH.msgs.push(m);CH.seq=Math.max(CH.seq,m.s)});CH.msgs=CH.msgs.slice(-100);chatDraw()}
+    if(j.msgs.length){j.msgs.forEach(function(m){if(!CH.msgs.some(function(x){return x.id===m.id})){CH.msgs.push(m);if(CH.loaded&&m.u!==S.uid)CH.unread++}CH.seq=Math.max(CH.seq,m.s)});CH.msgs=CH.msgs.slice(-100);chatDraw();chatRead();chatBadge()}
     else if(CH.first)chatDraw();
+    CH.loaded=true;
     chatSt("● 실시간"+(S.uid?"":" · 로그인하면 말할 수 있어요"));
   }catch(e){chatSt("연결이 불안정해요… 다시 시도 중")}
   finally{CH.busy=false}
@@ -1143,7 +1153,7 @@ async function chatSend(text){
   f.addEventListener("submit",function(e){e.preventDefault();var i=$("chatI"),v=i.value;i.value="";chatSend(v)});
   $("chatL").addEventListener("click",async function(e){var b=e.target.closest&&e.target.closest("[data-cdel2]");if(!b)return;
     try{await Store.call("/api/chat/delete",{id:b.dataset.cdel2},true);CH.msgs=CH.msgs.filter(function(m){return m.id!==b.dataset.cdel2});chatDraw()}catch(er){toast("❌ "+er.message)}});
-  setInterval(chatPoll,3000);setTimeout(chatPoll,600);
+  setInterval(chatPoll,3000);setInterval(chatRead,1000);document.addEventListener("visibilitychange",chatRead);setTimeout(chatPoll,600);
 })();
 
 /* ───────── 마스코트 만능 명령 (계산·시간·랜덤·메모·타이머…) ───────── */
