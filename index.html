@@ -236,6 +236,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .chat-snd{background:#ffffff14;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;font-size:15px;color:inherit}
 .chat-e{text-align:center;color:var(--muted);font-size:13px;margin:auto}
 .top-links a{position:relative}.nb{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #120b2e;animation:nbp .5s}@keyframes nbp{from{transform:scale(.3)}to{transform:scale(1)}}
+body:not([data-tab=home]) .hero{display:none}
+#home-only>.row{display:none}
+body[data-tab=home] #official,body[data-tab=home] #games,body[data-tab=official] #official,body[data-tab=games] #games,body[data-tab=community] #community,body[data-tab=mine] #mine,body[data-tab=admin] #admin{display:block}
+body[data-tab=admin] #admin[hidden]{display:none}
+.top-links a.on{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff30}
 </style>
 </head>
 <body>
@@ -1427,9 +1432,17 @@ document.body.addEventListener("click",async function(e){
   if(el=t.closest("[data-reset]"))return adminReset(el.dataset.reset);
   if(el=t.closest("[data-give]"))return Store.call("/api/admin/give",{id:el.dataset.give,coins:100});
 });
+function setTab(){
+  var h=location.hash.slice(1),tabs=["home","official","games","community","mine","admin"],tab=tabs.indexOf(h)>=0?h:"home";
+  document.body.dataset.tab=tab;
+  document.querySelectorAll(".top-links a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+tab)});
+  return tab;
+}
+setTab();
 window.addEventListener("hashchange",function(){
+  var tab=setTab();if(tab==="community")setTimeout(function(){var L=$("chatL");if(L){L.scrollTop=L.scrollHeight}chatRead&&chatRead()},50);
   var h=location.hash;document.title="KS STUDIO · 게임 광장";
-  if(!/^#g-/.test(h)){document.body.classList.remove("viewing");var el=h&&h.length>1?document.getElementById(h.slice(1)):null;if(el)el.scrollIntoView();else window.scrollTo(0,0)}
+  if(!/^#g-/.test(h)){document.body.classList.remove("viewing");window.scrollTo(0,0)}
   else window.scrollTo(0,0);
   drawHome();
 });
