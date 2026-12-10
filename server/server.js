@@ -27,6 +27,8 @@ const store = makeStore();
 const C = {}; // C[col][id] = data
 const COLS = ['accounts', 'wallets', 'games', 'likes', 'buys', 'reports', 'mines', 'posts', 'comments', 'drops'];
 COLS.forEach((c) => { C[c] = {}; });
+C.chat = {}; // 수다방 채팅 (화면 데이터와 따로 저장해서, 새 글이 올 때마다 전체를 다시 받지 않게 해요)
+let chatSeq = 0; const CHAT_MAX = 200;
 let ver = 0;
 const BOOT = crypto.randomBytes(4).toString('hex');
 
@@ -274,6 +276,26 @@ async function route(req, method, path, q, body, u, ip) {
     need(); const name = str(body.name, 16); if (!name) throw bad('이름을 적어 주세요');
     const w = wallet(u); w.name = name; await put('wallets', u, w); return ok();
   }
+  if (method === 'GET' && path === '/api/chat') {
+    const after = Math.max(0, Math.floor(+q.get('after') || 0));
+    const msgs = Object.keys(C.chat).map((id) => C.chat[id]).filter((m) => m.s > after).sort((a, b) => a.s - b.s).slice(-100);
+    return { ok: true, seq: chatSeq, msgs };
+  }
+  if (method === 'POST' && path === '/api/chat') {
+    need(); if (!limit(hits, 'chat|' + u, 6, 10000)) throw bad('조금 천천히 보내 주세요', 429);
+    const text = str(body.text, 200).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!text) throw bad('내용을 적어 주세요');
+    const w = wallet(u), id = rid(), m = { id, s: ++chatSeq, t: now(), u, n: str(w.name, 16) || u, m: MASCOTS.includes(w.mascot) ? w.mascot : '', text };
+    C.chat[id] = m; await store.put('chat', id, m);
+    const ids = Object.keys(C.chat);
+    if (ids.length > CHAT_MAX) for (const k of ids.sort((a, b) => C.chat[a].s - C.chat[b].s).slice(0, ids.length - CHAT_MAX)) { delete C.chat[k]; await store.del('chat', k); }
+    return { ok: true, msg: m };
+  }
+  if (method === 'POST' && path === '/api/chat/delete') {
+    need(); const m = C.chat[str(body.id, 40)]; if (!m) throw bad('없는 메시지예요', 404);
+    if (m.u !== u && !isAdmin(u)) throw bad('내 메시지가 아니에요', 403);
+    delete C.chat[m.id]; await store.del('chat', m.id); return { ok: true };
+  }
   if (method === 'POST' && path === '/api/mascot') {
     need(); const id = str(body.id, 20); if (!MASCOTS.includes(id)) throw bad('없는 마스코트예요');
     const w = wallet(u); w.mascot = id; await put('wallets', u, w); return ok();
@@ -369,6 +391,7 @@ const server = http.createServer((req, res) => {
 async function boot() {
   const rows = await store.load();
   rows.forEach((r) => { if (C[r.col]) C[r.col][r.id] = typeof r.data === 'string' ? JSON.parse(r.data) : r.data; });
+  for (const k of Object.keys(C.chat)) chatSeq = Math.max(chatSeq, C.chat[k].s || 0);
   if (ADMIN_PASSWORD && !C.accounts[ADMIN_ID]) {
     const salt = crypto.randomBytes(8).toString('hex');
     await put('accounts', ADMIN_ID, { salt, hash: hashPw(ADMIN_PASSWORD, salt), created: now(), pv: 0 });

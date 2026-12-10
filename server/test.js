@@ -92,6 +92,20 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/mascot-love', { n: 1 }, a)).j.love, 4);
     const w = (await call('GET', '/api/data', null, a)).j.data.wallets[0]; assert.strictEqual(w.mascot, 'hexa'); assert.strictEqual(w.mlove, 4);
   });
+  await t('수다방 채팅: 로그인해야 보내고, 길이·도배 제한, 내 메시지만 지움', async () => {
+    const carol = (await call('POST', '/api/signup', { id: 'carol', pw: 'pw1234' })).j.token;
+    assert.strictEqual((await call('POST', '/api/chat', { text: 'hi' })).s, 401);
+    assert.strictEqual((await call('POST', '/api/chat', { text: '   ' }, a)).s, 400);
+    const r1 = await call('POST', '/api/chat', { text: '안녕!' + 'ㅋ'.repeat(300) }, a); assert.strictEqual(r1.s, 200); assert.ok(r1.j.msg.text.length <= 200);
+    const first = r1.j.msg;
+    const lst = await call('GET', '/api/chat?after=0'); assert.ok(lst.j.msgs.some((m) => m.id === first.id));
+    assert.strictEqual((await call('GET', '/api/chat?after=' + first.s)).j.msgs.length, 0);
+    assert.strictEqual((await call('POST', '/api/chat/delete', { id: first.id }, admin)).s, 200); // 어드민은 지울 수 있어요
+    const r2 = await call('POST', '/api/chat', { text: '둘째' }, a);
+    assert.strictEqual((await call('POST', '/api/chat/delete', { id: r2.j.msg.id }, carol)).s, 403);
+    assert.strictEqual((await call('POST', '/api/chat/delete', { id: r2.j.msg.id }, a)).s, 200);
+    let hit = 0; for (let i = 0; i < 10; i++) if ((await call('POST', '/api/chat', { text: 'x' + i }, a)).s === 429) hit++; assert.ok(hit > 0);
+  });
   await t('비밀번호 바꾸기, 계정 삭제', async () => {
     const r = await call('POST', '/api/change-password', { old: 'pw1234', pw: 'second1' }, a); assert.strictEqual(r.s, 200); a = r.j.token;
     assert.strictEqual((await call('POST', '/api/change-password', { old: 'pw1234', pw: 'third33' }, a)).s, 403);

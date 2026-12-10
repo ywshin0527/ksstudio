@@ -224,6 +224,16 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
  .cards>*{flex-basis:160px}#officialCards>*{flex-basis:calc(50% - 10px)}.hero::before{display:none}
  .toast{bottom:84px}
 }
+
+.chat{background:linear-gradient(180deg,#1b1442,#120b2e);border:1px solid #ffffff18;border-radius:22px;padding:12px;margin-bottom:14px}
+.chat-h{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px}.chat-h small{color:var(--muted)}
+.chat-l{height:min(46vh,340px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px;scroll-behavior:smooth}
+.cm{max-width:82%;align-self:flex-start;background:#ffffff12;border-radius:16px 16px 16px 4px;padding:6px 11px;font-size:14px;line-height:1.45;word-break:break-word}
+.cm.me{align-self:flex-end;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border-radius:16px 16px 4px 16px}
+.cm.bot{align-self:flex-start;background:#38bdf822;border:1px dashed #38bdf866}
+.cm .cn{font-size:11px;opacity:.75;display:block}.cm .cn button{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;padding:0 0 0 6px}
+.chat-f{display:flex;gap:6px;margin-top:8px}.chat-f input{flex:1;min-width:0;font:inherit;padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.chat-e{text-align:center;color:var(--muted);font-size:13px;margin:auto}
 </style>
 </head>
 <body>
@@ -251,6 +261,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
     <section class="row" id="community">
       <div class="row-h"><h2><em>LOUNGE</em>수다방</h2><span class="row-sub">공지, 이야기, 스타더스트 이벤트</span><button class="row-btn" id="postBtn">✏️ 글쓰기</button></div>
       <div id="adminTools" hidden class="btns" style="margin-bottom:10px"><button class="ghost" id="dropBtn">🎁 스타더스트 뿌리기</button></div>
+      <div class="chat" id="chat">
+        <div class="chat-h"><b>💬 실시간 수다</b><small id="chatSt">연결 중…</small></div>
+        <div class="chat-l" id="chatL"></div>
+        <form class="chat-f" id="chatF" autocomplete="off"><input id="chatI" maxlength="200" placeholder="메시지를 적어요 (Enter) · /5.6×23= 처럼 / 로 시작하면 마스코트가 나에게만 답해요"><button class="go">보내기</button></form>
+      </div>
       <div id="drops"></div>
       <div id="posts"></div>
     </section>
@@ -1079,11 +1094,153 @@ function masFind(q){
   return out.sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]});
 }
 function masGo(hash){location.hash=hash;if(hash==="#home")window.scrollTo(0,0)}
+
+
+/* ───────── 수다방 실시간 채팅 ───────── */
+var CH={msgs:[],seq:0,busy:false,off:0,sys:[],first:true};
+function chatSt(s){var e=$("chatSt");if(e)e.textContent=s}
+function chatDraw(){
+  var L=$("chatL");if(!L)return;
+  var near=L.scrollHeight-L.scrollTop-L.clientHeight<80||CH.first;
+  var all=CH.msgs.map(function(m){return {k:"m",t:m.t,m:m}}).concat(CH.sys.map(function(s){return {k:"s",t:s.t,s:s}})).sort(function(a,b){return a.t-b.t});
+  L.innerHTML=all.length?all.map(function(x){
+    if(x.k==="s")return '<div class="cm bot"><span class="cn">'+esc(x.s.n)+' (나에게만)</span>'+x.s.h+'</div>';
+    var m=x.m,mine=m.u===S.uid;
+    return '<div class="cm'+(mine?" me":"")+'"><span class="cn">'+esc(m.n||m.u)+' · '+("0"+new Date(m.t).getHours()).slice(-2)+":"+("0"+new Date(m.t).getMinutes()).slice(-2)+((mine||S.admin)?'<button data-cdel2="'+esc(m.id)+'" aria-label="지우기">×</button>':"")+'</span>'+esc(m.text)+'</div>'}).join(""):'<div class="chat-e">아직 아무도 말하지 않았어요. 첫 인사를 남겨 봐요 👋</div>';
+  if(near){L.scrollTop=L.scrollHeight;CH.first=false}
+}
+async function chatPoll(){
+  if(CH.busy||document.hidden||Date.now()<CH.off)return;
+  var sec=$("community");if(!sec)return;var r=sec.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  CH.busy=true;
+  try{
+    var res=await fetch(API_URL+"/api/chat?after="+CH.seq);
+    if(res.status===404){CH.off=Date.now()+60000;chatSt("서버가 아직 새 버전이 아니에요 (Render에서 다시 배포해 주세요)");return}
+    var j=await res.json();if(!j.ok)throw 0;
+    if(j.seq<CH.seq){CH.seq=0;CH.msgs=[]}
+    if(j.msgs.length){j.msgs.forEach(function(m){if(!CH.msgs.some(function(x){return x.id===m.id}))CH.msgs.push(m);CH.seq=Math.max(CH.seq,m.s)});CH.msgs=CH.msgs.slice(-100);chatDraw()}
+    else if(CH.first)chatDraw();
+    chatSt("● 실시간"+(S.uid?"":" · 로그인하면 말할 수 있어요"));
+  }catch(e){chatSt("연결이 불안정해요… 다시 시도 중")}
+  finally{CH.busy=false}
+}
+async function chatSend(text){
+  text=text.trim();if(!text)return;
+  if(text.charAt(0)==="/"){
+    var raw=text.slice(1).trim(),q=raw.toLowerCase(),m=mascotOf(masId()),r=raw&&masCmd(raw,q);
+    CH.sys.push({t:Date.now(),n:m?m.name:"마스코트",h:r?r.t:"그건 아직 몰라요. <i>/명령어</i> 라고 해 봐요"});CH.sys=CH.sys.slice(-10);chatDraw();
+    var L=$("chatL");L.scrollTop=L.scrollHeight;return;
+  }
+  if(needLogin())return;
+  try{
+    var j=await Store.call("/api/chat",{text:text},true);
+    if(j.msg&&!CH.msgs.some(function(x){return x.id===j.msg.id})){CH.msgs.push(j.msg);CH.seq=Math.max(CH.seq,j.msg.s)}
+    chatDraw();var L2=$("chatL");L2.scrollTop=L2.scrollHeight;
+  }catch(e){toast(/없는 주소|404/.test(e.message||"")?"서버가 아직 새 버전이 아니라 채팅을 쓸 수 없어요":"❌ "+e.message)}
+}
+(function(){
+  var f=$("chatF");if(!f)return;
+  f.addEventListener("submit",function(e){e.preventDefault();var i=$("chatI"),v=i.value;i.value="";chatSend(v)});
+  $("chatL").addEventListener("click",async function(e){var b=e.target.closest&&e.target.closest("[data-cdel2]");if(!b)return;
+    try{await Store.call("/api/chat/delete",{id:b.dataset.cdel2},true);CH.msgs=CH.msgs.filter(function(m){return m.id!==b.dataset.cdel2});chatDraw()}catch(er){toast("❌ "+er.message)}});
+  setInterval(chatPoll,3000);setTimeout(chatPoll,600);
+})();
+
+/* ───────── 마스코트 만능 명령 (계산·시간·랜덤·메모·타이머…) ───────── */
+function calcExpr(s){
+  var i=0;
+  function sp(){while(s[i]===" ")i++}
+  function num(){sp();var m=/^\d*\.?\d+(e[+-]?\d+)?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return parseFloat(m[0])}
+  function prim(){sp();
+    if(s[i]==="("){i++;var v=add();sp();if(s[i]!==")")throw 0;i++;return v}
+    if(s[i]==="-"){i++;return -pow()}
+    if(s[i]==="+"){i++;return pow()}
+    var m=/^(sqrt|루트|√)/.exec(s.slice(i));if(m){i+=m[0].length;return Math.sqrt(prim())}
+    return num()}
+  function post(){var v=prim();sp();while(s[i]==="!"){i++;if(v<0||v>170||v%1)throw 0;var f=1;for(var k=2;k<=v;k++)f*=k;v=f;sp()}return v}
+  function pow(){var b=post();sp();if(s[i]==="^"){i++;return Math.pow(b,pow())}return b}
+  function mul(){var v=pow();for(;;){sp();var c=s[i];if(c==="*"){i++;v*=pow()}else if(c==="/"){i++;var d=pow();if(d===0)throw "0";v/=d}else if(c==="%"){i++;var d2=pow();if(d2===0)throw "0";v%=d2}else if(c==="("){v*=pow()}else return v}}
+  function add(){var v=mul();for(;;){sp();var c=s[i];if(c==="+"){i++;v+=mul()}else if(c==="-"){i++;v-=mul()}else return v}}
+  var r=add();sp();if(i<s.length)throw 0;return r;
+}
+function fmtNum(n){if(!isFinite(n))return String(n);var v=parseFloat(n.toPrecision(12));return Math.abs(v)>=1e15||(Math.abs(v)<1e-9&&v!==0)?String(v):v.toLocaleString("en-US",{maximumFractionDigits:10})}
+function masMath(q){
+  var s=q.replace(/\s+/g," ").trim();
+  s=s.replace(/(얼마|계산해?\s?줘?|계산|답은?|결과는?|알려\s?줘|맞춰\s?봐|는\?|\?|=)+\s*$/g,"").replace(/^(계산|계산기|답)\s*/,"").trim();
+  s=s.replace(/(\d)\s*(곱하기|곱|×|x|\*)\s*(?=[\d(.\-])/g,"$1*").replace(/곱하기|×|✕|·/g,"*")
+     .replace(/더하기|플러스/g,"+").replace(/빼기|마이너스/g,"-").replace(/나누기|나눠|÷/g,"/")
+     .replace(/(\d)\s*의\s*(\d+)\s*제곱/g,"$1^$2").replace(/제곱근|루트/g,"√").replace(/(\d+(?:\.\d+)?)\s*제곱/g,"($1)^2")
+     .replace(/(\d)\s*x\s*(?=[\d(.\-])/g,"$1*").replace(/(\d),(?=\d{3}\b)/g,"$1").replace(/(\d)\s*(?:은|는|이|가|를|을)\s*(?=[\d(√])/g,"$1");
+  s=s.replace(/√\s*/g,"sqrt");
+  s=s.replace(/(\d+(?:\.\d+)?)\s*%\s*(?:of|의)\s*(\d+(?:\.\d+)?)/,"($1/100*$2)");
+  if(!/^[\d\s.+\-*\/^()%!]*(sqrt[\d\s.+\-*\/^()%!]*)*$/.test(s)||!/\d/.test(s)||!/[+\-*\/^%!]|sqrt/.test(s))return null;
+  if(s.length>80)return null;
+  try{var r=calcExpr(s);if(typeof r!=="number"||isNaN(r))return "그건 계산이 안 돼요";return s.replace(/\*/g,"×").replace(/\//g,"÷").replace(/sqrt/g,"√")+" = <b>"+fmtNum(r)+"</b>"}
+  catch(e){return e==="0"?"0으로는 나눌 수 없어요":null}
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+var JOKES=["왕이 넘어지면? 킹콩!","세상에서 가장 가난한 왕은? 최저임금!","바나나가 웃으면? 바나나킥!","소가 불에 타면? 탄 소!","오리가 얼면? 언덕!","아몬드가 죽으면? 다이아몬드!","차가 놀라면? 카놀라!","컴퓨터가 싫어하는 음식은? 팝콘, 자꾸 터지니까요","별이 좋아하는 간식은? 별사탕!"];
+var FORTUNES=["오늘은 별 광산에서 대박 날 것 같아요 ⛏","친구가 좋은 게임을 알려 줄 거예요 🎮","작은 행운이 슬쩍 지나가요 🍀","일찍 자면 내일 운이 두 배! 🌙","뜻밖의 스타더스트가 생길지도 몰라요 ✨","오늘은 느긋하게 쉬어도 좋은 날이에요 ☁","도전하면 이길 거예요! 🔥"];
+var UNITS={km:["km",1000,"m"],m:["m",1,"m"],cm:["cm",.01,"m"],mm:["mm",.001,"m"],마일:["마일",1609.344,"m"],mile:["마일",1609.344,"m"],인치:["인치",.0254,"m"],inch:["인치",.0254,"m"],피트:["피트",.3048,"m"],kg:["kg",1000,"g"],g:["g",1,"g"],파운드:["파운드",453.592,"g"],lb:["파운드",453.592,"g"],킬로:["kg",1000,"g"],킬로미터:["km",1000,"m"],센치:["cm",.01,"m"],미터:["m",1,"m"],센티:["cm",.01,"m"]};
+var MEMO_KEY="ks_memo";
+function memos(){try{return JSON.parse(localStorage.getItem(MEMO_KEY)||"[]")}catch(e){return []}}
+function saveMemos(a){try{localStorage.setItem(MEMO_KEY,JSON.stringify(a.slice(-30)))}catch(e){}}
+function masCmdHelp(){return "<b>이런 걸 시켜 보세요</b><br>🧮 계산: <i>5.6×23=</i>, <i>(3+4)*2</i>, <i>루트 144</i>, <i>20% of 150</i><br>🕐 <i>지금 몇 시</i>, <i>오늘 무슨 요일</i>, <i>크리스마스 디데이</i><br>🎲 <i>주사위</i>, <i>동전 던져</i>, <i>1부터 50 숫자</i>, <i>로또 번호</i>, <i>d20</i><br>✊ <i>가위바위보 가위</i>, <i>피자, 치킨, 라면 중에 골라줘</i><br>⏱ <i>3분 타이머</i> · 📝 <i>메모 우유 사기</i> / <i>메모 보기</i> / <i>메모 지워</i><br>📏 <i>10km 마일</i>, <i>100cm 인치</i>, <i>30도 화씨</i><br>🔮 <i>오늘의 운세</i>, <i>농담</i>, <i>퀴즈</i> · 🔤 <i>글자수 안녕</i>, <i>거꾸로 abc</i>, <i>따라해 안녕</i><br>🚪 <i>로그아웃</i>, <i>글쓰기</i>, <i>게임 올리기</i>, <i>채팅 열어줘</i>"}
+var QUIZ=[["대한민국의 수도는?","서울"],["1+1×2 는?","3"],["무지개는 몇 색깔?","7"],["물은 몇 도에서 끓을까요? (섭씨)","100"],["가장 큰 행성은?","목성"],["12×12 는?","144"]];
+var masQuiz=null;
+/* 반환: {t:html, btns?} 또는 null */
+function masCmd(raw,q){
+  var has=function(re){return re.test(q)};
+  if(masQuiz){var qz=masQuiz;masQuiz=null;if(q.replace(/\s/g,"")===qz[1])return {t:"🎉 정답이에요!"};if(!has(/^(퀴즈|문제)/)&&!has(/(가줘|해줘|열어|줘|\?|알려|몇|뭐)/)&&raw.length<=12)return {t:"아쉬워요, 정답은 <b>"+qz[1]+"</b>!"}}
+  if(has(/^(명령어?|도움말?|help|뭐 ?(할 ?수|해줄|시킬)|할 ?수 ?있는)/)||has(/(명령어|명령 ?목록|뭘 ?할 ?수)/))return {t:masCmdHelp()};
+  var mt=masMath(q);if(mt)return {t:mt};
+  var d=new Date(),W=["일","월","화","수","목","금","토"],pad=function(n){return ("0"+n).slice(-2)};
+  if(has(/(몇 ?시|지금 ?시간|현재 ?시간|시계)/))return {t:"지금은 <b>"+(d.getHours()<12?"오전 ":"오후 ")+(d.getHours()%12||12)+"시 "+pad(d.getMinutes())+"분</b>이에요"};
+  if(has(/(무슨 ?요일|며칠|몇 ?일이|오늘 ?날짜|날짜|몇 ?월)/)&&!has(/디데이|d-day|까지|남았/))return {t:"오늘은 <b>"+d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일 "+W[d.getDay()]+"요일</b>이에요"};
+  var dd=/(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(q),xm=has(/크리스마스/),nw=has(/(새해|설날|신정)/);
+  if((xm||nw||dd)&&has(/(디데이|d-?day|남았|까지|며칠)/)){var mo=xm?12:nw?1:+dd[1],da=xm?25:nw?1:+dd[2],y=d.getFullYear(),tg=new Date(y,mo-1,da);if(nw&&tg<d)tg=new Date(y+1,0,1);var today=new Date(y,d.getMonth(),d.getDate());if(tg<today)tg=new Date(y+1,mo-1,da);var n=Math.round((tg-today)/864e5);return {t:(mo+"월 "+da+"일")+(n===0?"은 바로 <b>오늘</b>이에요!":"까지 <b>D-"+n+"</b> ("+n+"일 남았어요)")}}
+  var dm=/(?:^|\s)d\s?(\d{1,4})(?:\s|$)/.exec(q);
+  if(has(/주사위/)||dm){var sides=dm?+dm[1]:6;if(sides<2)sides=6;var nn=Math.min(5,+((/(\d)\s*개/.exec(q)||[0,1])[1])||1),r=[];for(var k=0;k<nn;k++)r.push(1+Math.floor(Math.random()*sides));return {t:"🎲 "+r.join(", ")+(r.length>1?" (합 "+r.reduce(function(a,b){return a+b},0)+")":"")}}
+  if(has(/(동전|코인 ?토스|앞뒤)/)&&!has(/내 ?코인/))return {t:"🪙 "+pick(["앞면!","뒷면!"])};
+  var rg=/(-?\d+)\s*(?:부터|~|-|에서)\s*(-?\d+)/.exec(q);
+  if(rg&&has(/(숫자|랜덤|무작위|아무)/)){var a1=+rg[1],b1=+rg[2];if(a1>b1){var tt=a1;a1=b1;b1=tt}return {t:"🔢 <b>"+(a1+Math.floor(Math.random()*(b1-a1+1)))+"</b>"}}
+  if(has(/(로또|복권)/)){var set={};while(Object.keys(set).length<6)set[1+Math.floor(Math.random()*45)]=1;return {t:"🍀 "+Object.keys(set).map(Number).sort(function(a,b){return a-b}).join(" · ")}}
+  if(has(/(랜덤|무작위|아무) ?숫자|숫자 ?(하나|아무)/))return {t:"🔢 <b>"+(1+Math.floor(Math.random()*100))+"</b> (1~100)"};
+  var rps=/(가위|바위|보)\s*$/.exec(q.replace(/\s/g,""));
+  if(has(/가위바위보|가위 ?바위 ?보/)||(rps&&has(/^(가위|바위|보)$/))){var me=rps?rps[1]:null;if(!me)return {t:"✊✌✋ 가위바위보! 내려면 <i>가위바위보 가위</i> 처럼 말해 줘요"};var o=["가위","바위","보"],mi=o.indexOf(me),ci=Math.floor(Math.random()*3),res=(mi-ci+3)%3;return {t:"나는 <b>"+o[ci]+"</b>! "+(res===0?"비겼어요 🤝":res===2?"제가 이겼어요 😎":"제가 졌어요 😭")}}
+  var chm=/(.+?)\s*(?:중에|중에서|중 ?에)\s*(?:뭐|하나|아무거나)?\s*(?:골라|고르|추천|정해|뽑아)/.exec(raw);
+  if(chm||has(/ vs /)&&has(/(골라|정해)/)){var opts=(chm?chm[1]:raw.replace(/(골라|정해).*/,"")).split(/\s*(?:,|，|\/|\|| vs | 아니면 | 또는 | 랑 | 이랑 |그리고|\s)\s*/i).map(function(x){return x.trim()}).filter(Boolean);if(opts.length>=2)return {t:"음… <b>"+esc(pick(opts))+"</b>! 🎯"}}
+  if(has(/(운세|점 ?(봐|쳐)|오늘 ?운)/))return {t:"🔮 "+pick(FORTUNES)};
+  if(has(/(농담|웃긴|개그|아재)/))return {t:"😂 "+pick(JOKES)};
+  if(has(/(퀴즈|문제 ?내)/)){masQuiz=pick(QUIZ);return {t:"🧠 퀴즈! "+masQuiz[0]+"<br><small>답을 아래에 적어 보세요</small>"}}
+  var tm=/(\d+)\s*(초|분|시간)\s*(?:짜리)?\s*(?:타이머|뒤에|후에|알려|알람)/.exec(q);
+  if(tm||has(/타이머|알람/)){if(!tm)return {t:"⏱ <i>3분 타이머</i> 처럼 말해 줘요 (초·분·시간)"};var amt=+tm[1]*({"초":1,"분":60,"시간":3600}[tm[2]]);if(amt<1||amt>86400)return {t:"1초에서 24시간까지만 맞출 수 있어요"};setTimeout(function(){try{toast("⏱ "+tm[0].replace(/\s*(타이머|뒤에|후에|알려|알람)/,"")+" 지났어요!");masAnim("jump");masSay("⏱ <b>"+tm[1]+tm[2]+"</b> 지났어요!",null,8000)}catch(e){}},amt*1000);return {t:"⏱ "+tm[1]+tm[2]+" 타이머 시작! 끝나면 알려 줄게요 (이 탭을 닫지 말아요)"}}
+  var mm=/^메모\s*(.*)$/.exec(raw.trim());
+  if(mm||has(/(메모|기억해)/)){var body=mm?mm[1].trim():raw.replace(/기억해.*|^.*(메모)/,"").trim(),ms=memos();
+    if(/^(보기|목록|리스트|뭐 ?있)/.test(body)||(!body&&has(/(메모)/)))return {t:ms.length?"📝 <b>메모 "+ms.length+"개</b><br>"+ms.map(function(x,i){return (i+1)+". "+esc(x)}).join("<br>"):"📝 메모가 비어 있어요. <i>메모 우유 사기</i> 처럼 적어 봐요"};
+    if(/^(지워|삭제|전부|비워|다 ?지워)/.test(body)){saveMemos([]);return {t:"📝 메모를 모두 지웠어요"}}
+    var dn=/^(\d+)\s*번?\s*(지워|삭제)/.exec(body);if(dn){var ix=+dn[1]-1;if(ix<0||ix>=ms.length)return {t:"그 번호의 메모가 없어요"};ms.splice(ix,1);saveMemos(ms);return {t:"📝 "+dn[1]+"번 메모를 지웠어요"}}
+    if(body){ms.push(body.slice(0,80));saveMemos(ms);return {t:"📝 기억해 둘게요: <b>"+esc(body.slice(0,80))+"</b> ("+ms.length+"개)"}}}
+  var um=/(-?\d+(?:\.\d+)?)\s*(km|킬로미터|킬로|m|미터|cm|센치|센티|mm|마일|mile|인치|inch|피트|kg|g|파운드|lb)\s*(?:는|을|를|이|가)?\s*(?:몇\s*)?(km|킬로미터|킬로|m|미터|cm|센치|센티|mm|마일|mile|인치|inch|피트|kg|g|파운드|lb)?/.exec(q);
+  if(um&&um[3]){var a=UNITS[um[2]],b=UNITS[um[3]];if(a&&b&&a[2]===b[2]){return {t:fmtNum(+um[1])+a[0]+" = <b>"+fmtNum(+um[1]*a[1]/b[1])+b[0]+"</b>"}}}
+  var tc=/(-?\d+(?:\.\d+)?)\s*(?:도|°)\s*(?:c|섭씨)?\s*(?:는|를|을)?\s*(화씨|섭씨|f|c)/.exec(q);
+  if(tc&&has(/(화씨|섭씨|°)/)){var v=+tc[1];if(/화씨|f/.test(tc[2]))return {t:fmtNum(v)+"°C = <b>"+fmtNum(v*9/5+32)+"°F</b>"};return {t:fmtNum(v)+"°F = <b>"+fmtNum((v-32)*5/9)+"°C</b>"}}
+  var cm=/^(글자 ?수|글자수)\s*(.+)$/.exec(raw.trim());if(cm)return {t:"글자 수: <b>"+cm[2].length+"</b>자 (공백 빼면 "+cm[2].replace(/\s/g,"").length+"자)"};
+  var rv=/^(거꾸로|뒤집어)\s*(.+)$/.exec(raw.trim());if(rv)return {t:esc(Array.from(rv[2]).reverse().join(""))};
+  var ec=/^(따라해|따라 ?해봐|말해 ?봐|말해)\s*(.+)$/.exec(raw.trim());if(ec)return {t:esc(ec[2].slice(0,60))+"!"};
+  if(has(/(심심|놀아|재밌는)/))return {t:pick(["퀴즈 낼까요? <i>퀴즈</i> 라고 해 봐요","<i>농담</i> 이라고 해 보세요 😆","<i>가위바위보 바위</i> 로 한 판 해요!","<i>로또 번호</i>로 행운을 뽑아 볼까요?"])};
+  if(has(/(로그아웃|로그 ?아웃)/)&&has(/(해|줘|하자)/))return {t:"내 이름 버튼 → 로그아웃을 눌러 주세요"};
+  if(has(/(글 ?쓰기|글 ?써|글 ?올려)/)){setTimeout(writePost,250);return {t:"글쓰기 창을 열었어요"}}
+  if(has(/(게임 ?올리기|게임 ?올려|게임 ?등록)/)){setTimeout(function(){var b=$("upBtn");if(b)b.click()},250);return {t:"게임 올리기 창을 열게요"}}
+  if(has(/(채팅|수다|대화방|메시지)/)&&has(/(열어|가줘|가자|보내|해줘|하자|들어)/)){masGo("#community");setTimeout(function(){var i=$("chatI");if(i)i.focus()},500);return {t:"수다방으로 왔어요! 아래 채팅창에 적어 봐요"}}
+  return null;
+}
 function masAsk(raw){
   var w=myWallet(),m=mascotOf(masId());if(!m)return;
   var q=raw.trim().toLowerCase();if(!q)return;
-  var say=function(t,btns){masSay(esc(masTone(m,t)),(btns||[]).concat([["menu","← 처음으로"]]));var i=$("masQ");if(i)i.focus()};
+  var say=function(t,btns,html){masSay(html?t:esc(masTone(m,t)),(btns||[]).concat([["menu","← 처음으로"]]));var i=$("masQ");if(i)i.focus()};
   var has=function(re){return re.test(q)};
+  var cr=masCmd(raw.trim(),q);if(cr)return say(cr.t,cr.btns,true);
   var verb=has(/(가줘|가자|가봐|가 줘|이동|데려|열어|보여|켜줘|틀어|해줘|하자|하고 ?싶|플레이|들어가|시작)/);
   /* 마스코트 명령 */
   if(has(/(춤|댄스)/))return masAct("dance");
