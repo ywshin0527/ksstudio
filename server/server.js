@@ -1,5 +1,5 @@
 'use strict';
-// KS STUDIO 서버 (Render용). 데이터를 저장하고, 로그인·코인·구매·어드민 규칙을 서버에서 검사해요.
+// KS STUDIO 서버 (Render용). 데이터를 저장하고, 로그인·스타더스트·구매·어드민 규칙을 서버에서 검사해요.
 const http = require('http');
 const crypto = require('crypto');
 const makeStore = require('./store');
@@ -146,7 +146,7 @@ async function createDoc(u, col, id, d) {
     if (!admin) throw bad('어드민만 할 수 있어요', 403);
     const coins = Math.max(1, Math.min(10000, Math.floor(+d.coins || 0)));
     const end = +d.end > 0 ? +d.end : 0; if (end && end < now()) throw bad('종료 날짜가 이미 지났어요');
-    return put('drops', id, { title: str(d.title, 40) || '코인 선물', coins, created: now(), by: u, end, msg: str(d.msg, 150) });
+    return put('drops', id, { title: str(d.title, 40) || '스타더스트 선물', coins, created: now(), by: u, end, msg: str(d.msg, 150) });
   }
   if (col === 'games') return createGame(u, id, d);
   throw bad('지원하지 않는 요청이에요', 404);
@@ -241,7 +241,7 @@ async function route(req, method, path, q, body, u, ip) {
     need(); const id = str(body.g, 80), g = C.games[id];
     if (!g || !g.price) throw bad('살 수 없는 게임이에요');
     if (g.owner === u || C.buys[id + '__' + u]) return ok();
-    const w = wallet(u); if (w.coins < g.price) throw bad('코인이 모자라요');
+    const w = wallet(u); if (w.coins < g.price) throw bad('스타더스트가 모자라요');
     w.coins -= g.price; const ow = C.wallets[g.owner]; if (ow) { ow.coins += g.price; await put('wallets', g.owner, ow); }
     await put('wallets', u, w); await put('buys', id + '__' + u, { g: id, u, t: now() });
     return ok();
@@ -306,7 +306,7 @@ async function route(req, method, path, q, body, u, ip) {
   if (method === 'POST' && path === '/api/admin/gift-all') {
     adm(); const c = Math.max(1, Math.min(10000, Math.floor(+body.coins || 0)));
     for (const id of Object.keys(C.wallets)) { C.wallets[id].coins += c; await put('wallets', id, C.wallets[id]); }
-    await put('posts', rid(), { title: '🎁 ' + (str(body.title, 40) || '코인 선물'), body: '모두에게 로컬 코인 ' + c + '개를 드렸어요!', author: u, authorName: 'KS STUDIO', notice: true, created: now() });
+    await put('posts', rid(), { title: '🎁 ' + (str(body.title, 40) || '스타더스트 선물'), body: '모두에게 스타더스트 ' + c + '개를 드렸어요!', author: u, authorName: 'KS STUDIO', notice: true, created: now() });
     return ok();
   }
   if (method === 'POST' && path === '/api/admin/reset-password') {
