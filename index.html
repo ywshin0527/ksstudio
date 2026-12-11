@@ -238,15 +238,34 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .top-links a{position:relative}.nb{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #120b2e;animation:nbp .5s}@keyframes nbp{from{transform:scale(.3)}to{transform:scale(1)}}
 body:not([data-tab=home]) .hero{display:none}
 #home-only>.row{display:none}
-body[data-tab=home] #official,body[data-tab=home] #games,body[data-tab=official] #official,body[data-tab=games] #games,body[data-tab=community] #community,body[data-tab=mine] #mine,body[data-tab=admin] #admin{display:block}
+body[data-tab=home] #official,body[data-tab=home] #games,body[data-tab=official] #official,body[data-tab=games] #games,body[data-tab=community] #community,body[data-tab=mine] #mine,body[data-tab=shop] #shop,body[data-tab=admin] #admin{display:block}
 body[data-tab=admin] #admin[hidden]{display:none}
 .top-links a.on{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff30}
+
+.pet{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:18px;background:linear-gradient(160deg,#1f1650,#120b2e);border:1px solid #ffffff1c;border-radius:26px;padding:18px}
+.pet-av{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 40%,#7c3aed44,#0000 70%);border-radius:20px;min-height:200px;position:relative}
+.pet-av .pet-svg{width:150px;height:150px;animation:petIdle 3.2s ease-in-out infinite}.pet-av .pet-svg svg{width:100%;height:100%}
+.pet-av.eat .pet-svg{animation:petEat .7s ease-in-out 2}.pet-av.hungry .pet-svg{animation:none;filter:saturate(.6);transform:scaleY(.94)}
+@keyframes petIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes petEat{0%,100%{transform:scale(1)}50%{transform:scale(1.12,.9)}}
+.pet-say{font-size:13px;color:#e9e2ff;text-align:center;min-height:36px}
+.pet-fl{position:absolute;top:30%;font-size:26px;animation:petFl 1.2s ease-out forwards;pointer-events:none}@keyframes petFl{to{transform:translateY(-70px);opacity:0}}
+.pet-info h3{margin:0 0 4px;font-size:20px}.pet-info .lv{color:#f9a8d4;font-weight:700}
+.pbar{height:12px;background:#0008;border-radius:999px;overflow:hidden;margin:4px 0 10px}.pbar i{display:block;height:100%;border-radius:999px;transition:width .6s}
+.pbar.b i{background:linear-gradient(90deg,#f472b6,#a78bfa)}.pbar.f i{background:linear-gradient(90deg,#38bdf8,#a78bfa)}.pbar.f.low i{background:linear-gradient(90deg,#fb7185,#f59e0b)}
+.pl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.foods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.food{background:#ffffff10;border:1px solid #ffffff1c;border-radius:16px;padding:10px 6px;color:inherit;font:inherit;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
+.food:hover:not(:disabled){background:#ffffff1c;transform:translateY(-3px)}.food:disabled{opacity:.45;cursor:not-allowed}
+.food .e{font-size:30px}.food b{font-size:13px}.food small{color:var(--muted);font-size:11px}
+.shop-note{font-size:12px;color:var(--muted);margin-top:8px}
+.sbuy{display:block;width:100%;margin-top:6px}
+@media(max-width:640px){.pet{grid-template-columns:1fr}.pet-av{min-height:170px}}
 </style>
 </head>
 <body>
 <header class="top">
     <a class="logo" href="#home"><svg class="lmark" xmlns="http://www.w3.org/2000/svg" viewBox="270 120 660 690"> <defs> <linearGradient id="Lrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f43f9e"/></linearGradient> <linearGradient id="Lkk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6defc"/><stop offset="1" stop-color="#b9a6f5"/></linearGradient> <linearGradient id="Lss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient> <linearGradient id="Lgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset="1" stop-color="#ffb300"/></linearGradient> <linearGradient id="Lgloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient> <linearGradient id="Lword" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient> <filter id="Lglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter> <filter id="Lsoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter> <filter id="Lsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#000" flood-opacity=".55"/></filter> <radialGradient id="Lcore"><stop offset="0" stop-color="#5b21b6" stop-opacity=".7"/><stop offset="1" stop-color="#5b21b6" stop-opacity="0"/></radialGradient> <clipPath id="LhexClip"><polygon points="600,150 880,310 880,630 600,790 320,630 320,310"/></clipPath> </defs> <!-- 엠블럼 번짐 --> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="url(#Lrim)" opacity=".5" filter="url(#Lsoft)"/> <!-- 육각 엠블럼 --> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="#0b0720"/> <g clip-path="url(#LhexClip)"><ellipse cx="600" cy="470" rx="300" ry="260" fill="url(#Lcore)"/></g> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="none" stroke="url(#Lrim)" stroke-width="14" stroke-linejoin="round" filter="url(#Lglow)"/> <polygon points="600,186 849,328 849,612 600,754 351,612 351,328" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linejoin="round"/> <!-- KS 모노그램 (기울임 + 사선 컷) --> <g transform="translate(600 470) skewX(-9) translate(-600 -470)" filter="url(#Lsh)"> <g> <!-- K --> <g> <polygon points="392,328 482,328 482,402 548,328 650,328 546,438 662,612 556,612 480,484 482,612 392,612" fill="url(#Lkk)"/> <polygon points="392,328 482,328 482,402 548,328 650,328 546,438 662,612 556,612 480,484 482,612 392,612" fill="url(#Lgloss)" opacity=".55"/> </g> <!-- S --> <path d="M826 380 H708 L664 418 V458 L708 488 H770 L826 524 V570 L786 600 H650" fill="none" stroke="url(#Lss)" stroke-width="64" stroke-linejoin="miter" stroke-miterlimit="3"/> <path d="M826 380 H708 L664 418 V458 L708 488 H770 L826 524 V570 L786 600 H650" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="6" stroke-linejoin="miter" transform="translate(0 -22)"/> </g> </g> <!-- 반짝이 별 --> <g filter="url(#Lglow)"><path d="M846 214 Q858 292 936 314 Q858 336 846 414 Q834 336 756 314 Q834 292 846 214Z" fill="url(#Lgold)"/></g> <path d="M846 262 Q850 298 886 314 Q850 330 846 366 Q842 330 806 314 Q842 298 846 262Z" fill="#fffbe6" opacity=".9"/>  </svg><span>KS <i>STUDIO</i></span></a>
-  <nav class="top-links"><a href="#home">홈</a><a href="#official">오리지널</a><a href="#games">친구 게임</a><a href="#community">수다방</a><a href="#mine">별 광산</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
+  <nav class="top-links"><a href="#home">홈</a><a href="#official">오리지널</a><a href="#games">친구 게임</a><a href="#community">수다방</a><a href="#mine">별 광산</a><a href="#shop">상점</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
   <label class="search"><span>🔍</span><input id="q" placeholder="게임 검색" autocomplete="off"></label>
   <span class="coin" id="coin" title="스타더스트"><i class=ci></i> <b>—</b></span>
   <button class="me" id="meBtn">🔑 <span id="meName">로그인</span></button>
@@ -275,6 +294,12 @@ body[data-tab=admin] #admin[hidden]{display:none}
       </div>
       <div id="drops"></div>
       <div id="posts"></div>
+    </section>
+    <section class="row" id="shop">
+      <div class="row-h"><h2><em>STAR SHOP</em>별 상점</h2><span class="row-sub">스타더스트로 마스코트를 키우고, 게임도 살 수 있어요</span></div>
+      <div class="pet" id="petBox"></div>
+      <div class="row-h" style="margin-top:22px"><h2 style="font-size:20px">🎮 게임 상점</h2><span class="row-sub">친구들이 가격을 정해 올린 게임이에요. 낸 스타더스트는 올린 친구에게 가요</span></div>
+      <div class="cards" id="shopCards"></div>
     </section>
     <section class="row" id="mine">
       <div class="row-h"><h2><em>STARDUST MINE</em>별 광산</h2><span class="row-sub">캘수록 광부 등급이 오르고, 연달아 캐면 보너스 스타더스트가 붙어요!</span></div>
@@ -442,7 +467,7 @@ function drawHome(){
     var done=w.claims&&w.claims[m.id]===today();
     return '<div><a class="card" href="'+esc(/^https:\/\//.test(m.url)?m.url:"#")+'" target="_blank" rel="noopener noreferrer"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue(m.name)+',55%,45%),hsl('+((hue(m.name)+50)%360)+',55%,25%))">⛏<span class="tag">'+(done?"✅ 오늘 완료":"<i class=ci></i> +"+m.coins)+'</span></div><b>'+esc(m.name)+'</b><small>'+esc(m.sub)+'</small></a><div class="uc-act"><button data-claim="'+esc(m.id)+'"><i class=ci></i> 오늘 보상 받기</button></div></div>';
   }).join("");
-  drawMiner();drawMascot();drawCommunity();
+  drawMiner();drawMascot();drawCommunity();drawShop();
   if(S.admin)drawAdmin();
   tryPopup();
   if(curGame())drawView();
@@ -958,6 +983,7 @@ function masTopics(){return [
  {k:"게임 올리기",t:"플레이어 게임의 '게임 올리기' 버튼으로 내 게임 링크를 올릴 수 있어요. 올라온 게임은 새 창에서 열리고, 플레이와 좋아요가 많으면 순위가 올라가요."},
  {k:"소식·이야기",t:"소식·이야기에서 글과 댓글을 쓸 수 있어요. 스타더스트 이벤트가 열리면 '받기' 버튼으로 스타더스트를 가져가요. 기간이 끝나면 못 받으니 서둘러요!"},
  {k:"오리지널",t:"ORIGINALS는 KS STUDIO가 직접 만든 공식 게임이에요. 카드를 누르면 설명이 나오고, 플레이 버튼으로 새 창에서 열려요."},
+ {k:"상점·키우기",t:"별 상점에서 스타더스트로 먹이를 사서 마스코트에게 줄 수 있어요. 먹이를 주면 호감도가 오르고, 가끔 선물로 스타더스트를 받아요. 호감도 30마다 확정 선물! 배부름은 10시간에 걸쳐 줄어들어요. 게임 상점에서는 친구들이 가격을 정해 올린 게임을 살 수 있어요."},
  {k:"내 계정",t:"왼쪽 아래 내 이름 버튼에서 이름과 비밀번호를 바꾸고, 로그아웃이나 계정 삭제를 할 수 있어요. 마스코트도 거기서 다시 고를 수 있어요."}
 ]}
 
@@ -1102,6 +1128,64 @@ function masFind(q){
 }
 function masGo(hash){location.hash=hash;if(hash==="#home")window.scrollTo(0,0)}
 
+
+
+/* ───────── 별 상점: 마스코트 키우기 + 게임 사기 ───────── */
+var FOODS=[
+  {id:"candy",e:"🍬",n:"별사탕",cost:5,bond:2,full:30},
+  {id:"cookie",e:"🍪",n:"별빛 쿠키",cost:15,bond:7,full:55},
+  {id:"cake",e:"🎂",n:"은하수 케이크",cost:40,bond:22,full:100}
+];
+var BOND_LV=20,BOND_GIFT=30,FULL_HOURS=10,FULL_BLOCK=80;
+var BOND_NAMES=["처음 만난 사이","아는 사이","친구","단짝","둘도 없는 사이","소울메이트","별빛 가족"];
+function petFull(w){return Math.max(0,(w.fed||0)-(Date.now()-(w.fedAt||0))/36e5*(100/FULL_HOURS))}
+function petSay(f,m){
+  if(f<15)return "배고파요… 먹이 주세요 🥺";if(f<40)return "슬슬 출출해요";if(f<FULL_BLOCK)return "기분 좋아요! 더 먹을 수 있어요";return "배가 빵빵해요 😋 조금 뒤에 또 먹어요"}
+function drawShop(){
+  var box=$("petBox");if(!box)return;
+  if(!S.uid){box.dataset.sig="";box.innerHTML='<div class="pet-info" style="grid-column:1/-1;text-align:center"><b>로그인하면 마스코트를 키울 수 있어요</b><div class="btns" style="justify-content:center;margin-top:10px"><button class="go" id="petLogin">로그인</button></div></div>'}
+  else{
+    var w=myWallet(),m=mascotOf(masId());
+    if(!m){box.dataset.sig="";box.innerHTML='<div class="pet-info" style="grid-column:1/-1;text-align:center"><b>먼저 함께할 마스코트를 골라 주세요</b><div class="btns" style="justify-content:center;margin-top:10px"><button class="go" id="petPick">🐾 마스코트 고르기</button></div></div>'}
+    else{
+      var bond=w.bond||0,lv=1+Math.floor(bond/BOND_LV),inLv=bond%BOND_LV,f=petFull(w),full=Math.round(f),blocked=f>=FULL_BLOCK;
+      var nextGift=BOND_GIFT-(bond%BOND_GIFT);
+      var keep=$("petAv"),eat=keep&&keep.classList.contains("eat");
+      var html='<div class="pet-av'+(f<15?" hungry":"")+(eat?" eat":"")+'" id="petAv"><div class="pet-svg">'+mascotSVG(m)+'</div><div class="pet-say" id="petSay">'+esc(S.petMsg||petSay(f,m))+'</div></div>'+
+       '<div class="pet-info"><h3>'+esc(m.name)+' <span class="lv">Lv.'+lv+' · '+BOND_NAMES[Math.min(BOND_NAMES.length-1,Math.floor((lv-1)/2))]+'</span></h3>'+
+       '<div class="pl"><span>💗 호감도 '+bond+'</span><span>다음 레벨까지 '+(BOND_LV-inLv)+'</span></div><div class="pbar b"><i style="width:'+Math.round(inLv/BOND_LV*100)+'%"></i></div>'+
+       '<div class="pl"><span>🍽 배부름 '+full+'%</span><span>'+(blocked?"배불러요":"")+'</span></div><div class="pbar f'+(f<25?" low":"")+'"><i style="width:'+full+'%"></i></div>'+
+       '<div class="foods">'+FOODS.map(function(x){var dis=blocked||w.coins<x.cost;return '<button class="food" data-food="'+x.id+'"'+(dis?" disabled":"")+'><span class="e">'+x.e+'</span><b>'+x.n+'</b><small><i class=ci></i> '+x.cost+' · 💗+'+x.bond+'</small></button>'}).join("")+'</div>'+
+       '<div class="shop-note">호감도를 쌓으면 가끔 선물을 줘요. 호감도 '+nextGift+' 더 쌓으면 확정 선물! 🎁 · 배부름은 10시간에 걸쳐 줄어들어요.</div></div>';
+      if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html}
+    }
+  }
+  var items=S.games.filter(function(g){return g.price&&matches(g)}).sort(function(a,b){return score(b)-score(a)});
+  $("shopCards").innerHTML=items.map(function(g){
+    var o=owned(g),mine=g.owner===S.uid;
+    return '<div class="ucard" data-id="'+esc(g.id)+'"><a class="card" href="#g-'+esc(g.id)+'">'+thumb(g)+'<b>'+esc(g.name)+'</b><small>'+esc(g.sub)+'</small></a><div class="uc-by">👤 '+esc(g.ownerName||"")+'</div>'+
+      (mine?'<button class="ghost sbuy" disabled>내가 올린 게임</button>':o?'<button class="ghost sbuy" data-shopopen="'+esc(g.id)+'">✅ 갖고 있어요 · 열기</button>':'<button class="go sbuy" data-shopbuy="'+esc(g.id)+'"><i class=ci></i> '+g.price+' 사기</button>')+'</div>'}).join("")||
+    '<p class="note">'+(S.q?"찾는 게임이 없어요":"아직 팔고 있는 게임이 없어요. 게임을 올릴 때 가격을 정하면 여기에 나와요!")+'</p>';
+}
+async function feedPet(id){
+  if(needLogin())return;var m=mascotOf(masId()),x=FOODS.filter(function(f){return f.id===id})[0];if(!m||!x)return;
+  try{
+    var j=await Store.call("/api/mascot-feed",{food:id});
+    S.petMsg=j.gift?(j.kind==="milestone"?"🎁 호감도가 쌓여서 선물이에요! 스타더스트 +"+j.gift:"🎁 앗, 행운의 선물! 스타더스트 +"+j.gift):masTone(m,"냠냠, "+x.n+" 맛있어요");
+    drawShop();var a=$("petAv");if(a){a.classList.add("eat");setTimeout(function(){a&&a.classList.remove("eat")},1500);
+      for(var i=0;i<3;i++){var s=document.createElement("span");s.className="pet-fl";s.textContent=(j.gift&&i===1)?"🎁":x.e;s.style.left=(30+i*22)+"%";s.style.animationDelay=(i*.15)+"s";a.appendChild(s)}}
+    if(j.gift){toast("🎁 선물! 스타더스트 +"+j.gift);masFx("🎁",4)}
+  }catch(e){toast("❌ "+(e.message||"먹이를 주지 못했어요"))}
+}
+setInterval(function(){if(document.body.dataset.tab==="shop"&&!document.hidden)drawShop()},30000);
+document.addEventListener("click",function(e){
+  var t=e.target,el;if(!t.closest)return;
+  if(el=t.closest("[data-food]"))return feedPet(el.dataset.food);
+  if(el=t.closest("[data-shopbuy]"))return buy(gameById(el.dataset.shopbuy));
+  if(el=t.closest("[data-shopopen]"))return void(location.hash="#g-"+el.dataset.shopopen);
+  if(t.closest("#petLogin"))return needLogin();
+  if(t.closest("#petPick"))return pickMascot();
+});
 
 /* ───────── 수다방 실시간 채팅 ───────── */
 var CH={msgs:[],seq:0,busy:false,off:0,sys:[],first:true,unread:0,loaded:false,tick:0,title:document.title};
@@ -1324,7 +1408,7 @@ function masAsk(raw){
   if(has(/(따라오지|따라 ?오지|따라다니지|그만 ?따라|따라오기 ?(꺼|끄))/)){try{localStorage.setItem("ks_bb_follow","0")}catch(e){}return say(m.id==="bulbul"?"알겠어요, 여기서 얌전히 있을게요":"저는 원래 가만히 있어요")}
   if(has(/(따라와|따라오기 ?(켜|켜줘)|따라다녀)/)){try{localStorage.setItem("ks_bb_follow","1")}catch(e){}bb.hold=0;return say(m.id==="bulbul"?"좋아요! 마우스를 움직여 봐요":"저는 불불이만 따라다닐 수 있어요")}
   /* 이동 */
-  var nav=[["#home",/(홈|메인|처음 ?화면)/],["#official",/(오리지널|공식)/],["#games",/(플레이어|친구들 ?게임|유저)/],["#community",/(소식|이야기|커뮤니티|공지|글|이벤트)/],["#mine",/(채굴장|광산|별 ?광산)/]];
+  var nav=[["#home",/(홈|메인|처음 ?화면)/],["#official",/(오리지널|공식)/],["#games",/(플레이어|친구들 ?게임|유저)/],["#community",/(소식|이야기|커뮤니티|공지|글|이벤트)/],["#mine",/(채굴장|광산|별 ?광산)/],["#shop",/(상점|가게|먹이|키우기|다마고치)/]];
   if(verb)for(var i=0;i<nav.length;i++)if(has(nav[i][1])&&!has(/(카트|레이스)/)){masGo(nav[i][0]);return say("데려왔어요")}
   /* 카트 */
   if(has(/(카트|레이스)/)&&(verb||has(/(해줘|하자)/))){var k=document.querySelector("[data-kart]");if(k){masGo("#mine");setTimeout(function(){k.click()},200);return say("카트 레이스 열게요! 3등 안에 들면 +10")}}
@@ -1336,7 +1420,7 @@ function masAsk(raw){
     return say("플레이어 게임 인기 순위예요",top.map(function(g,j){return ["g:"+g.id,(j+1)+"위 "+g.name]}))}
   var tk=masTalk(q,m,esc(name()||"친구"));if(tk){masLove(1);masAnim("jump");return say(tk+" "+m.cp,[],true)}
   /* 사이트 설명 */
-  var tp=[[/(코인|스타더스트|더스트)/,0],[/(채굴)/,1],[/(올리|업로드|등록)/,2],[/(글|댓글|소식|이벤트)/,3],[/(오리지널|공식)/,4],[/(계정|비번|비밀번호|이름 ?바꾸|탈퇴|로그아웃)/,5]];
+  var tp=[[/(코인|스타더스트|더스트)/,0],[/(채굴)/,1],[/(올리|업로드|등록)/,2],[/(글|댓글|소식|이벤트)/,3],[/(오리지널|공식)/,4],[/(계정|비번|비밀번호|이름 ?바꾸|탈퇴|로그아웃)/,6],[/(상점|먹이|키우|호감도|선물|다마고치)/,5]];
   var wantsExplain=has(/(뭐|뭔|무엇|어떻게|어떡|알려|설명|왜|\?|방법|궁금)/);
   if(wantsExplain)for(var j=0;j<tp.length;j++)if(has(tp[j][0]))return masAct("t"+tp[j][1]);
   /* 검색 */
@@ -1471,7 +1555,7 @@ document.body.addEventListener("click",async function(e){
   if(el=t.closest("[data-give]"))return Store.call("/api/admin/give",{id:el.dataset.give,coins:100});
 });
 function setTab(){
-  var h=location.hash.slice(1),tabs=["home","official","games","community","mine","admin"],tab=tabs.indexOf(h)>=0?h:"home";
+  var h=location.hash.slice(1),tabs=["home","official","games","community","mine","shop","admin"],tab=tabs.indexOf(h)>=0?h:"home";
   document.body.dataset.tab=tab;
   document.querySelectorAll(".top-links a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+tab)});
   return tab;

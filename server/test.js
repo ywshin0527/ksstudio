@@ -106,6 +106,17 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/chat/delete', { id: r2.j.msg.id }, a)).s, 200);
     let hit = 0; for (let i = 0; i < 10; i++) if ((await call('POST', '/api/chat', { text: 'x' + i }, a)).s === 429) hit++; assert.ok(hit > 0);
   });
+  await t('마스코트 키우기: 먹이 값, 배부름, 호감도, 선물', async () => {
+    const dan = (await call('POST', '/api/signup', { id: 'dan', pw: 'pw1234' })).j.token;
+    assert.strictEqual((await call('POST', '/api/mascot-feed', { food: 'candy' })).s, 401);
+    assert.strictEqual((await call('POST', '/api/mascot-feed', { food: 'candy' }, dan)).s, 400); // 마스코트 없음
+    await call('POST', '/api/mascot', { id: 'bulbul' }, dan);
+    assert.strictEqual((await call('POST', '/api/mascot-feed', { food: 'pizza' }, dan)).s, 400);
+    const r1 = await call('POST', '/api/mascot-feed', { food: 'candy' }, dan); assert.strictEqual(r1.s, 200);
+    assert.strictEqual(r1.j.coins, 100 - 5 + r1.j.gift); assert.strictEqual(r1.j.bond, 2); assert.strictEqual(r1.j.full, 30);
+    const r2 = await call('POST', '/api/mascot-feed', { food: 'cookie' }, dan); assert.strictEqual(r2.s, 200); assert.strictEqual(r2.j.full, 85);
+    assert.strictEqual((await call('POST', '/api/mascot-feed', { food: 'candy' }, dan)).s, 400); // 배불러요
+  });
   await t('비밀번호 바꾸기, 계정 삭제', async () => {
     const r = await call('POST', '/api/change-password', { old: 'pw1234', pw: 'second1' }, a); assert.strictEqual(r.s, 200); a = r.j.token;
     assert.strictEqual((await call('POST', '/api/change-password', { old: 'pw1234', pw: 'third33' }, a)).s, 403);

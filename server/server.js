@@ -80,6 +80,15 @@ setInterval(() => { const t = now(); for (const m of [hits, fails]) for (const [
 
 /* ───── 지갑 ───── */
 const MASCOTS = ['bulbul', 'coini', 'doldol', 'gamdol', 'jjirit', 'banjjak', 'malang', 'hexa'];
+/* ───── 마스코트 키우기 (다마고치) ───── */
+const FOODS = {
+  candy:  { n: '별사탕',        cost: 5,  bond: 2,  full: 30,  gift: 0.12 },
+  cookie: { n: '별빛 쿠키',     cost: 15, bond: 7,  full: 55,  gift: 0.2 },
+  cake:   { n: '은하수 케이크', cost: 40, bond: 22, full: 100, gift: 0.3 },
+};
+const FULL_HOURS = 10, FULL_BLOCK = 80;            // 배부름 100 → 0 까지 10시간, 80 이상이면 더 못 먹어요
+const BOND_GIFT_EVERY = 30;                        // 호감도 30마다 확정 선물
+function fullness(w) { return Math.max(0, (w.fed || 0) - (now() - (w.fedAt || 0)) / 36e5 * (100 / FULL_HOURS)); }
 function newWallet(id) { return { coins: START_COINS, name: id, claims: {} }; }
 function wallet(u) { const w = C.wallets[u]; if (!w) throw bad('지갑이 없어요', 404); return w; }
 function mineRecord(w, n) {
@@ -299,6 +308,21 @@ async function route(req, method, path, q, body, u, ip) {
   if (method === 'POST' && path === '/api/mascot') {
     need(); const id = str(body.id, 20); if (!MASCOTS.includes(id)) throw bad('없는 마스코트예요');
     const w = wallet(u); w.mascot = id; await put('wallets', u, w); return ok();
+  }
+  if (method === 'POST' && path === '/api/mascot-feed') {
+    need(); if (!limit(hits, 'feed|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const f = FOODS[str(body.food, 10)]; if (!f) throw bad('없는 먹이예요');
+    const w = wallet(u); if (!MASCOTS.includes(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
+    const cur = fullness(w); if (cur >= FULL_BLOCK) throw bad('배불러서 지금은 못 먹어요. 조금 있다가 줘요');
+    if (w.coins < f.cost) throw bad('스타더스트가 모자라요');
+    w.coins -= f.cost; w.fed = Math.min(100, cur + f.full); w.fedAt = now();
+    const before = w.bond || 0; w.bond = Math.min(before + f.bond, 99999);
+    let gift = 0, kind = '';
+    if (Math.floor(w.bond / BOND_GIFT_EVERY) > Math.floor(before / BOND_GIFT_EVERY)) { gift = 20 + 10 * Math.min(Math.floor(w.bond / BOND_GIFT_EVERY), 8); kind = 'milestone'; }
+    else if (Math.random() < f.gift) { gift = Math.max(1, Math.round(f.cost * (0.5 + Math.random()))); kind = 'lucky'; }
+    if (gift) { w.coins += gift; w.gifts = (w.gifts || 0) + 1; }
+    await put('wallets', u, w);
+    return ok({ bond: w.bond, full: Math.round(w.fed), gift, kind, coins: w.coins });
   }
   if (method === 'POST' && path === '/api/mascot-love') {
     need(); if (!limit(hits, 'love|' + u, 40, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
