@@ -40,3 +40,19 @@ npm install
 ADMIN_PASSWORD=아무거나 node server.js     # DATABASE_URL이 없으면 data.json 파일에 저장해요
 node test.js                               # 서버 규칙 자동 점검 (14개)
 ```
+
+## 게임 아이템 코드 (SHOTTER 스킨 케이스, CATWAR 뽑기 티켓)
+
+별 상점에서 아이템을 사면 "내 가방"에 쌓여요. 게임에서 쓰려면 가방의 **사용 코드 만들기**로 코드(`KS-XXXXXXXXXX`)를 만들어요.
+코드는 한 번만, 7일 안에 쓸 수 있어요. 게임 쪽에서는 사용자가 코드를 입력하면 아래 주소로 확인하고 아이템을 주면 돼요.
+
+```js
+const r = await fetch("https://ksstudio-server.onrender.com/api/voucher/redeem", {
+  method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ code })
+}).then(x => x.json());
+// 성공: { ok:true, item:"skincase"|"ticket_ltd"|"ticket", game:"SHOTTER"|"CATWAR", name:"스킨 케이스", user:"아이디" }
+// 실패: { ok:false, error:"이미 쓴 코드예요" }  (없는 코드 404, 이미 사용 409, 기간 지남 410)
+```
+
+가격: 스킨 케이스 200 · CATWAR 한정 뽑기 티켓 100 · 일반 뽑기 티켓 30 (스타더스트, 1개당)

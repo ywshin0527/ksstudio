@@ -27,6 +27,7 @@ const store = makeStore();
 const C = {}; // C[col][id] = data
 const COLS = ['accounts', 'wallets', 'games', 'likes', 'buys', 'reports', 'mines', 'posts', 'comments', 'drops'];
 COLS.forEach((c) => { C[c] = {}; });
+C.vouchers = {}; // 게임에서 쓰는 아이템 코드
 C.chat = {}; // 수다방 채팅 (화면 데이터와 따로 저장해서, 새 글이 올 때마다 전체를 다시 받지 않게 해요)
 let chatSeq = 0; const CHAT_MAX = 200;
 let ver = 0;
@@ -89,6 +90,13 @@ const FOODS = {
 const FULL_HOURS = 10, FULL_BLOCK = 80;            // 배부름 100 → 0 까지 10시간, 80 이상이면 더 못 먹어요
 const BOND_GIFT_EVERY = 30;                        // 호감도 30마다 확정 선물
 function fullness(w) { return Math.max(0, (w.fed || 0) - (now() - (w.fedAt || 0)) / 36e5 * (100 / FULL_HOURS)); }
+/* ───── 아이템 상점 (게임 안에서 쓰는 아이템) ───── */
+const ITEMS = {
+  skincase:   { game: 'SHOTTER', n: '스킨 케이스',       cost: 200 },
+  ticket_ltd: { game: 'CATWAR',  n: '한정 뽑기 티켓',    cost: 100 },
+  ticket:     { game: 'CATWAR',  n: '일반 뽑기 티켓',    cost: 30 },
+};
+const VOUCHER_MS = 7 * 864e5;
 function newWallet(id) { return { coins: START_COINS, name: id, claims: {} }; }
 function wallet(u) { const w = C.wallets[u]; if (!w) throw bad('지갑이 없어요', 404); return w; }
 function mineRecord(w, n) {
@@ -308,6 +316,32 @@ async function route(req, method, path, q, body, u, ip) {
   if (method === 'POST' && path === '/api/mascot') {
     need(); const id = str(body.id, 20); if (!MASCOTS.includes(id)) throw bad('없는 마스코트예요');
     const w = wallet(u); w.mascot = id; await put('wallets', u, w); return ok();
+  }
+  if (method === 'POST' && path === '/api/shop-buy') {
+    need(); if (!limit(hits, 'shop|' + u, 30, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const id = str(body.item, 20), it = ITEMS[id]; if (!it) throw bad('없는 아이템이에요');
+    const qty = Math.floor(+body.qty || 1); if (qty < 1 || qty > 10) throw bad('한 번에 1~10개까지 살 수 있어요');
+    const w = wallet(u), cost = it.cost * qty; if (w.coins < cost) throw bad('스타더스트가 모자라요');
+    w.coins -= cost; w.items = w.items || {}; w.items[id] = (w.items[id] || 0) + qty;
+    await put('wallets', u, w); return ok({ coins: w.coins, count: w.items[id] });
+  }
+  if (method === 'POST' && path === '/api/item-code') {
+    need(); if (!limit(hits, 'icode|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const id = str(body.item, 20), it = ITEMS[id]; if (!it) throw bad('없는 아이템이에요');
+    const w = wallet(u); if (!(w.items && w.items[id] > 0)) throw bad('가진 아이템이 없어요');
+    w.items[id] -= 1; await put('wallets', u, w);
+    const code = 'KS-' + crypto.randomBytes(5).toString('hex').toUpperCase();
+    const v = { u, item: id, t: now(), used: 0 }; C.vouchers[code] = v; await store.put('vouchers', code, v);
+    return ok({ code, item: id, expires: v.t + VOUCHER_MS });
+  }
+  if (method === 'POST' && path === '/api/voucher/redeem') { // 게임이 부르는 곳: 로그인 없이 코드로만 확인해요
+    if (!limit(hits, 'redeem|' + ip, 60, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const code = str(body.code, 20).toUpperCase().trim(), v = C.vouchers[code];
+    if (!v) throw bad('없는 코드예요', 404);
+    if (v.used) throw bad('이미 쓴 코드예요', 409);
+    if (now() - v.t > VOUCHER_MS) throw bad('기간이 지난 코드예요', 410);
+    v.used = now(); await store.put('vouchers', code, v);
+    const it = ITEMS[v.item]; return { ok: true, item: v.item, game: it.game, name: it.n, user: v.u };
   }
   if (method === 'POST' && path === '/api/mascot-feed') {
     need(); if (!limit(hits, 'feed|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);

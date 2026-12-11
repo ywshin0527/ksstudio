@@ -260,6 +260,15 @@ body[data-tab=admin] #admin[hidden]{display:none}
 .shop-note{font-size:12px;color:var(--muted);margin-top:8px}
 .sbuy{display:block;width:100%;margin-top:6px}
 @media(max-width:640px){.pet{grid-template-columns:1fr}.pet-av{min-height:170px}}
+
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.item{background:linear-gradient(180deg,#1b1442,#120b2e);border:1px solid #ffffff1c;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.item .ie{font-size:42px;filter:drop-shadow(0 4px 10px #a78bfa66)}.item .ig{font-size:11px;letter-spacing:.12em;color:#7dd3fc}.item b{font-size:15px}
+.item .ip{display:flex;align-items:center;gap:4px;font-weight:700;color:#ffe082}.item .iq{display:flex;gap:6px;align-items:center;width:100%}
+.item select{font:inherit;padding:7px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)}.item .iq .go{flex:1}
+.bag{background:#ffffff0c;border:1px dashed #ffffff30;border-radius:18px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.bag:empty{display:none}.bag b{color:#f9a8d4}.bag .bi{display:flex;align-items:center;gap:8px;padding:5px 0;flex-wrap:wrap}.bag .bi span{flex:1;min-width:140px}
+.vcode{font:700 22px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.1em;background:#0008;border-radius:14px;padding:14px;text-align:center;margin:10px 0;user-select:all}
 </style>
 </head>
 <body>
@@ -299,6 +308,8 @@ body[data-tab=admin] #admin[hidden]{display:none}
       <div class="row-h"><h2><em>STAR SHOP</em>별 상점</h2><span class="row-sub">스타더스트로 마스코트를 키우고, 게임도 살 수 있어요</span></div>
       <div class="pet" id="petBox"></div>
       <div class="row-h" style="margin-top:22px"><h2 style="font-size:20px">🎮 게임 상점</h2><span class="row-sub">친구들이 가격을 정해 올린 게임이에요. 낸 스타더스트는 올린 친구에게 가요</span></div>
+      <div class="items" id="shopItems"></div>
+      <div class="bag" id="bag"></div>
       <div class="cards" id="shopCards"></div>
     </section>
     <section class="row" id="mine">
@@ -467,7 +478,7 @@ function drawHome(){
     var done=w.claims&&w.claims[m.id]===today();
     return '<div><a class="card" href="'+esc(/^https:\/\//.test(m.url)?m.url:"#")+'" target="_blank" rel="noopener noreferrer"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue(m.name)+',55%,45%),hsl('+((hue(m.name)+50)%360)+',55%,25%))">⛏<span class="tag">'+(done?"✅ 오늘 완료":"<i class=ci></i> +"+m.coins)+'</span></div><b>'+esc(m.name)+'</b><small>'+esc(m.sub)+'</small></a><div class="uc-act"><button data-claim="'+esc(m.id)+'"><i class=ci></i> 오늘 보상 받기</button></div></div>';
   }).join("");
-  drawMiner();drawMascot();drawCommunity();drawShop();
+  drawMiner();drawMascot();drawCommunity();drawShop();drawBag();
   if(S.admin)drawAdmin();
   tryPopup();
   if(curGame())drawView();
@@ -1185,6 +1196,45 @@ document.addEventListener("click",function(e){
   if(el=t.closest("[data-shopopen]"))return void(location.hash="#g-"+el.dataset.shopopen);
   if(t.closest("#petLogin"))return needLogin();
   if(t.closest("#petPick"))return pickMascot();
+});
+
+
+var ITEMS=[
+  {id:"skincase",e:"📦",g:"SHOTTER",n:"스킨 케이스",cost:200},
+  {id:"ticket_ltd",e:"🎟️",g:"CATWAR",n:"한정 뽑기 티켓",cost:100},
+  {id:"ticket",e:"🎫",g:"CATWAR",n:"일반 뽑기 티켓",cost:30}
+];
+function drawItems(){
+  var el=$("shopItems");if(!el)return;
+  if(!el.firstChild)el.innerHTML=ITEMS.map(function(x){return '<div class="item"><span class="ie">'+x.e+'</span><span class="ig">'+x.g+'</span><b>'+x.n+'</b><span class="ip"><i class=ci></i> '+x.cost+' <small style="color:var(--muted);font-weight:400">/ 1개</small></span>'+
+    '<div class="iq"><select data-iq="'+x.id+'">'+[1,2,3,5,10].map(function(n){return '<option value="'+n+'">'+n+'개</option>'}).join("")+'</select><button class="go" data-ibuy="'+x.id+'">사기</button></div></div>'}).join("");
+}
+function drawBag(){
+  var b=$("bag");if(!b)return;var w=S.uid?myWallet():{},it=w.items||{};
+  var has=ITEMS.filter(function(x){return it[x.id]>0});
+  b.innerHTML=has.length?'<b>🎒 내 가방</b>'+has.map(function(x){return '<div class="bi"><span>'+x.e+' '+x.g+' · '+x.n+' <b>×'+it[x.id]+'</b></span><button class="ghost" data-icode="'+x.id+'">🔑 사용 코드 만들기</button></div>'}).join("")+'<div class="shop-note">게임에서 쓰려면 코드를 만들어 게임 안에 입력해요. 코드는 한 번만, 7일 안에 쓸 수 있어요.</div>':"";
+}
+drawItems();
+function itemById(id){return ITEMS.filter(function(x){return x.id===id})[0]}
+async function buyItem(id){
+  if(needLogin())return;var x=itemById(id),sel=document.querySelector('[data-iq="'+id+'"]'),q=sel?+sel.value:1,cost=x.cost*q;
+  if(myWallet().coins<cost)return toast("스타더스트가 모자라요 (별 광산에서 벌어 보세요)");
+  if(!(await ask(cost+" 스타더스트를 낼까요?",x.g+" · "+x.n+" "+q+"개")))return;
+  try{await Store.call("/api/shop-buy",{item:id,qty:q});toast("✅ "+x.n+" "+q+"개를 샀어요! 내 가방을 확인해요")}catch(e){toast("❌ "+(e.message||"사지 못했어요"))}
+}
+async function itemCode(id){
+  var x=itemById(id);
+  if(!(await ask("🔑 코드를 만들까요?",x.n+" 1개가 코드로 바뀌어요. 코드는 한 번만 쓸 수 있어요.")))return;
+  try{
+    var j=await Store.call("/api/item-code",{item:id});
+    dialog('<h3>🔑 사용 코드</h3><div class="note">'+esc(x.g)+' · '+esc(x.n)+'. 게임 안에서 이 코드를 입력해요. 7일 안에, 한 번만 쓸 수 있어요.</div><div class="vcode">'+esc(j.code)+'</div><div class="btns"><button class="go" id="vcCopy">복사</button><button class="ghost" id="vcX">닫기</button></div>');
+    $("vcX").onclick=closeDlg;$("vcCopy").onclick=function(){try{navigator.clipboard.writeText(j.code);toast("복사했어요")}catch(e){toast("코드를 길게 눌러 복사해요")}};
+  }catch(e){toast("❌ "+(e.message||"코드를 만들지 못했어요"))}
+}
+document.addEventListener("click",function(e){
+  var t=e.target,el;if(!t.closest)return;
+  if(el=t.closest("[data-ibuy]"))return buyItem(el.dataset.ibuy);
+  if(el=t.closest("[data-icode]"))return itemCode(el.dataset.icode);
 });
 
 /* ───────── 수다방 실시간 채팅 ───────── */
