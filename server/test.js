@@ -128,7 +128,8 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/shop-buy', { item: 'ticket' }, eve)).s, 400); // 스타더스트 부족
     assert.strictEqual((await call('POST', '/api/item-code', { item: 'ticket' }, eve)).s, 400); // 가진 게 없어요
     const c = await call('POST', '/api/item-code', { item: 'skincase' }, eve); assert.strictEqual(c.s, 200); assert.ok(/^KS-[0-9A-F]{10}$/.test(c.j.code));
-    const rd = await call('POST', '/api/voucher/redeem', { code: c.j.code.toLowerCase() }); assert.strictEqual(rd.s, 200); assert.strictEqual(rd.j.game, 'SHOTTER'); assert.strictEqual(rd.j.user, 'eve');
+    assert.strictEqual((await call('POST', '/api/voucher/redeem', { code: c.j.code, game: 'CATWAR' })).s, 400); // 다른 게임이면 거절, 코드는 그대로
+    const rd = await call('POST', '/api/voucher/redeem', { code: c.j.code.toLowerCase(), game: 'shotter' }); assert.strictEqual(rd.s, 200); assert.strictEqual(rd.j.game, 'SHOTTER'); assert.strictEqual(rd.j.user, 'eve');
     assert.strictEqual((await call('POST', '/api/voucher/redeem', { code: c.j.code })).s, 409);
     assert.strictEqual((await call('POST', '/api/voucher/redeem', { code: 'KS-NOPE' })).s, 404);
     const snap = await call('GET', '/api/data', null, eve); assert.strictEqual(snap.j.data.wallets.find((w) => w.id === 'eve').items.skincase, 1);

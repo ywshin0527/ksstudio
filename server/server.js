@@ -340,8 +340,10 @@ async function route(req, method, path, q, body, u, ip) {
     if (!v) throw bad('없는 코드예요', 404);
     if (v.used) throw bad('이미 쓴 코드예요', 409);
     if (now() - v.t > VOUCHER_MS) throw bad('기간이 지난 코드예요', 410);
+    const it = ITEMS[v.item], gm = str(body.game, 20).toUpperCase();
+    if (gm && gm !== it.game) throw bad('이 코드는 ' + it.game + ' 게임에서 쓰는 코드예요', 400); // 다른 게임이면 코드를 쓴 걸로 치지 않아요
     v.used = now(); await store.put('vouchers', code, v);
-    const it = ITEMS[v.item]; return { ok: true, item: v.item, game: it.game, name: it.n, user: v.u };
+    return { ok: true, item: v.item, game: it.game, name: it.n, user: v.u };
   }
   if (method === 'POST' && path === '/api/mascot-feed') {
     need(); if (!limit(hits, 'feed|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
